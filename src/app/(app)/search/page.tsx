@@ -6,6 +6,7 @@ import { DOC_TYPE_LABEL } from "@/lib/constants";
 import { formatINR } from "@/lib/gst";
 import { Card, CardHeader, EmptyState, PageHeader } from "@/components/ui";
 import { TypeIcon, StatusBadge } from "@/components/issue-bits";
+import { TaskStatusBadge } from "@/components/compliance-bits";
 
 export const metadata = { title: "Search" };
 
@@ -20,8 +21,22 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
     if (hit) redirect(`/issues/${key[1]}-${key[2]}`);
   }
 
-  const [issues, clients, invoices] = q
+  const [filings, issues, clients, invoices] = q
     ? await Promise.all([
+        db.complianceTask.findMany({
+          where: {
+            orgId: user.orgId,
+            OR: [
+              { client: { name: { contains: q, mode: "insensitive" as const } } },
+              { complianceType: { name: { contains: q, mode: "insensitive" as const } } },
+              { arn: { contains: q, mode: "insensitive" as const } },
+              { periodLabel: { contains: q, mode: "insensitive" as const } },
+            ],
+          },
+          include: { client: true, complianceType: true },
+          orderBy: { dueDate: "desc" },
+          take: 20,
+        }),
         db.issue.findMany({
           where: { orgId: user.orgId, OR: [{ title: { contains: q, mode: "insensitive" as const } }, { description: { contains: q, mode: "insensitive" as const } }, { labels: { contains: q, mode: "insensitive" as const } }] },
           include: { project: true, status: true },
@@ -38,19 +53,35 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           take: 10,
         }),
       ])
-    : [[], [], []];
+    : [[], [], [], []];
 
-  const none = issues.length + clients.length + invoices.length === 0;
+  const none = filings.length + issues.length + clients.length + invoices.length === 0;
 
   return (
     <>
       <PageHeader title={q ? `Results for “${q}”` : "Search"} />
       {none ? (
         <Card>
-          <EmptyState title={q ? "Nothing found" : "Type in the search box above"}>Search issue titles and descriptions, client names, PAN, GSTIN and invoice numbers. Type an issue key like GST-3 to jump to it.</EmptyState>
+          <EmptyState title={q ? "Nothing found" : "Type in the search box above"}>Search filings (client, compliance, period, ARN), issues, client names, PAN, GSTIN and invoice numbers. Type an issue key like GST-3 to jump to it.</EmptyState>
         </Card>
       ) : (
         <div className="grid gap-5 lg:grid-cols-3">
+          {filings.length > 0 && (
+            <Card className="lg:col-span-3">
+              <CardHeader title={`Filings · ${filings.length}`} />
+              <ul className="divide-y divide-line">
+                {filings.map((t) => (
+                  <li key={t.id} className="flex items-center gap-3 px-4 py-2.5 text-sm">
+                    <Link href={`/compliance/tasks/${t.id}`} className="flex-1 truncate hover:text-brand-700">
+                      {t.complianceType.name} · {t.periodLabel} <span className="text-muted">— {t.client.name}</span>
+                    </Link>
+                    {t.arn && <span className="font-mono text-xs text-muted">{t.arn}</span>}
+                    <TaskStatusBadge status={t.status} />
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
           <Card className="lg:col-span-2">
             <CardHeader title={`Issues · ${issues.length}`} />
             <ul className="divide-y divide-line">
@@ -77,7 +108,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
                     <Link href={`/clients/${c.id}`} className="text-sm hover:text-brand-700">
                       {c.name}
                     </Link>
-                    <p className="font-mono text-[11px] text-muted">{c.gstin ?? c.pan}</p>
+                    <p className="font-mono text-[12px] text-muted">{c.gstin ?? c.pan}</p>
                   </li>
                 ))}
               </ul>

@@ -1,15 +1,28 @@
 import Link from "next/link";
 import { ActionForm, SubmitButton } from "@/components/form-bits";
 import { Field } from "@/components/ui";
-import { signup } from "../actions";
+import { signup, signupOpen } from "../actions";
 
 export const metadata = { title: "Create workspace" };
+export const dynamic = "force-dynamic";
 
-export default function SignupPage() {
+export default async function SignupPage() {
+  if (!(await signupOpen()))
+    return (
+      <>
+        <h1 className="text-2xl font-semibold tracking-tight">Invitation only</h1>
+        <p className="mt-2 text-sm text-muted">New workspaces are set up by us for now. If your firm already uses CA ORG, ask your manager to add you from the Team page.</p>
+        <p className="mt-6 text-sm">
+          <Link href="/login" className="font-medium text-brand-700 hover:underline">
+            Back to sign in
+          </Link>
+        </p>
+      </>
+    );
   return (
     <>
       <h1 className="text-2xl font-semibold tracking-tight">Create your firm&apos;s workspace</h1>
-      <p className="mt-1 text-sm text-muted">You&apos;ll be the Partner (admin). Invite your team afterwards.</p>
+      <p className="mt-1 text-sm text-muted">You&apos;ll be the Manager (admin). Add your managers and staff afterwards.</p>
       <ActionForm action={signup} className="mt-6 space-y-4">
         <Field label="Firm name">
           <input name="firm" required placeholder="e.g. Sharma & Associates" className="field" />

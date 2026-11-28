@@ -8,6 +8,7 @@ import { DOC_TYPES, PAYMENT_MODES } from "@/lib/constants";
 import { computeTotals, round2 } from "@/lib/gst";
 import { toDateOnly, todayIST, addDays } from "@/lib/dates";
 import { nextNumber } from "@/lib/invoices";
+import { audit } from "@/lib/audit";
 import type { FormState } from "@/components/form-bits";
 
 function str(data: FormData, key: string) {
@@ -105,6 +106,7 @@ export async function saveInvoice(payload: InvoicePayload, asDraft: boolean): Pr
     });
     id = inv.id;
   }
+  await audit(user, payload.id ? "invoice.updated" : "invoice.created", "Invoice", id!, `${payload.docType} ${number} for ${client.name}, total ₹${t.total}`);
   refresh();
   redirect(`/invoices/${id}`);
 }
@@ -117,7 +119,7 @@ async function ownInvoice(id: string) {
 }
 
 export async function setInvoiceStatus(id: string, status: string) {
-  const { invoice } = await ownInvoice(id);
+  const { user, invoice } = await ownInvoice(id);
   const allowed: Record<string, string[]> = {
     INVOICE: ["SENT", "CANCELLED"],
     PROFORMA: ["SENT", "CANCELLED"],
@@ -127,6 +129,9 @@ export async function setInvoiceStatus(id: string, status: string) {
   if (!allowed[invoice.docType]?.includes(status)) return;
   if (status === "CANCELLED" && invoice.amountPaid > 0) return;
   await db.invoice.update({ where: { id }, data: { status } });
+  // Tasks billed on a cancelled invoice become billable again.
+  if (status === "CANCELLED") await db.complianceTask.updateMany({ where: { invoiceId: id }, data: { invoiceId: null } });
+  await audit(user, `invoice.${status.toLowerCase()}`, "Invoice", id, `${invoice.number} marked ${status.toLowerCase()}`);
   refresh();
 }
 
@@ -145,7 +150,7 @@ function paymentStatus(total: number, paid: number) {
 }
 
 export async function recordPayment(id: string, _: FormState, data: FormData): Promise<FormState> {
-  const { invoice } = await ownInvoice(id);
+  const { user, invoice } = await ownInvoice(id);
   if (invoice.docType !== "INVOICE") return { error: "Payments are recorded against tax invoices." };
   if (invoice.status === "CANCELLED" || invoice.status === "DRAFT") return { error: "Finalise the invoice before recording a payment." };
   const amount = round2(parseFloat(str(data, "amount")));
@@ -167,6 +172,7 @@ export async function recordPayment(id: string, _: FormState, data: FormData): P
     }),
     db.invoice.update({ where: { id }, data: { amountPaid: paid, status: paymentStatus(invoice.total, paid) } }),
   ]);
+  await audit(user, "payment.recorded", "Invoice", id, `₹${amount} received on ${invoice.number} (${PAYMENT_MODES[mode]})`);
   refresh();
   return { ok: true };
 }
@@ -247,4 +253,103 @@ export async function setItemActive(itemId: string, active: boolean) {
   const user = await requireUser();
   await db.item.updateMany({ where: { id: itemId, orgId: user.orgId }, data: { active } });
   refresh();
+}
+
+// ── Billing linked to work ──
+
+const SERVICE_SAC = "998231";
+
+async function createDraftInvoice(
+  user: { id: string; orgId: string; org: { stateCode: string | null; invoiceTerms: string | null } },
+  client: { id: string; stateCode: string | null },
+  lines: { description: string; rate: number; hsnSac?: string }[],
+  reference: string,
+) {
+  const placeOfSupply = client.stateCode || user.org.stateCode || null;
+  const interState = !!placeOfSupply && !!user.org.stateCode && placeOfSupply !== user.org.stateCode;
+  const inputs = lines.map((l) => ({ qty: 1, rate: l.rate, discountPct: 0, gstRate: 18 }));
+  const t = computeTotals(inputs, interState);
+  const today = todayIST();
+  return db.invoice.create({
+    data: {
+      orgId: user.orgId,
+      docType: "INVOICE",
+      number: await nextNumber(user.orgId, "INVOICE"),
+      clientId: client.id,
+      issueDate: today,
+      dueDate: addDays(today, 15),
+      placeOfSupply,
+      interState,
+      status: "DRAFT",
+      reference,
+      notes: "Thank you for your business.",
+      terms: user.org.invoiceTerms,
+      subtotal: t.subtotal,
+      cgst: t.cgst,
+      sgst: t.sgst,
+      igst: t.igst,
+      roundOff: t.roundOff,
+      total: t.total,
+      lines: {
+        create: t.lines.map((l, i) => ({
+          position: i,
+          description: lines[i].description,
+          hsnSac: lines[i].hsnSac ?? SERVICE_SAC,
+          unit: "NOS",
+          qty: 1,
+          rate: l.rate,
+          discountPct: 0,
+          gstRate: 18,
+          taxable: l.taxable,
+          cgst: l.cgst,
+          sgst: l.sgst,
+          igst: l.igst,
+          amount: l.amount,
+        })),
+      },
+    },
+  });
+}
+
+/** Draft invoice from a client's filed, not-yet-billed compliance tasks (one line per task at its fee). */
+export async function billCompletedTasks(clientId: string) {
+  const user = await requireUser();
+  const client = await db.client.findFirst({ where: { id: clientId, orgId: user.orgId } });
+  if (!client) return;
+  const tasks = await db.complianceTask.findMany({
+    where: { clientId, orgId: user.orgId, status: "FILED", invoiceId: null, fee: { gt: 0 } },
+    include: { complianceType: true },
+    orderBy: { dueDate: "asc" },
+  });
+  if (tasks.length === 0) return;
+  const inv = await createDraftInvoice(
+    user,
+    client,
+    tasks.map((t) => ({ description: `${t.complianceType.name} — ${t.periodLabel}`, rate: t.fee! })),
+    `Compliance services (${tasks.length})`,
+  );
+  await db.complianceTask.updateMany({ where: { id: { in: tasks.map((t) => t.id) } }, data: { invoiceId: inv.id } });
+  await audit(user, "invoice.from_tasks", "Invoice", inv.id, `Draft ${inv.number} for ${client.name} from ${tasks.length} filed tasks`);
+  refresh();
+  redirect(`/invoices/${inv.id}/edit`);
+}
+
+/** Draft retainer invoices for a month, for every client with a retainer fee. Skips clients already billed for that month. */
+export async function createRetainerInvoices(monthKey: string) {
+  const user = await requireUser();
+  if (user.role !== "MANAGER") return;
+  const m = monthKey.match(/^(\d{4})-(\d{2})$/);
+  if (!m) return;
+  const label = new Intl.DateTimeFormat("en-IN", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(+m[1], +m[2] - 1, 1)));
+  const reference = `Retainer ${monthKey}`;
+  const clients = await db.client.findMany({ where: { orgId: user.orgId, active: true, retainerFee: { gt: 0 } } });
+  let created = 0;
+  for (const c of clients) {
+    if (await db.invoice.findFirst({ where: { orgId: user.orgId, clientId: c.id, reference } })) continue;
+    await createDraftInvoice(user, c, [{ description: `${c.retainerDescription || "Monthly retainer — accounting & compliance"} (${label})`, rate: c.retainerFee! }], reference);
+    created++;
+  }
+  await audit(user, "invoice.retainers", "Invoice", null, `Created ${created} retainer draft(s) for ${label}`);
+  refresh();
+  redirect(`/invoices?filter=draft&retainers=${created}`);
 }

@@ -41,7 +41,7 @@ export default async function MyWorkPage() {
             .map((g) => (
               <Card key={g.title}>
                 <CardHeader title={<span className={g.tone === "red" ? "text-red-700" : undefined}>{g.title} · {g.items.length}</span>} />
-                <ul className="divide-y divide-line">
+                <ul className="stagger divide-y divide-line">
                   {g.items.map((i) => (
                     <li key={i.id} className="flex items-center gap-3 px-4 py-2.5">
                       <TypeIcon type={i.type} size={14} />

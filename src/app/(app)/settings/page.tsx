@@ -14,7 +14,7 @@ export default async function SettingsPage() {
   return (
     <>
       <PageHeader title="Firm settings" subtitle="These details appear on your invoices and quotations." />
-      {disabled && <p className="mb-4 text-sm text-muted">Only partners and managers can change firm settings.</p>}
+      {disabled && <p className="mb-4 text-sm text-muted">Only managers can change firm settings.</p>}
       <ActionForm action={updateOrg}>
         <fieldset disabled={disabled} className="grid gap-5 lg:grid-cols-2">
           <Card>
@@ -107,9 +107,17 @@ export default async function SettingsPage() {
                     <input name="creditPrefix" defaultValue={org.creditPrefix} className="field font-mono uppercase" />
                   </Field>
                 </div>
-                <p className="text-[11px] text-muted">Numbers continue from the highest existing number with each prefix, e.g. INV-0007. Tip: include the FY, like INV/26-27.</p>
+                <p className="text-[12px] text-muted">Numbers continue from the highest existing number with each prefix, e.g. INV-0007. Tip: include the FY, like INV/26-27.</p>
                 <Field label="Default terms & conditions">
                   <textarea name="invoiceTerms" rows={4} defaultValue={org.invoiceTerms ?? ""} className="field" />
+                </Field>
+              </div>
+            </Card>
+            <Card>
+              <CardHeader title="Leave policy" />
+              <div className="p-4">
+                <Field label="Leave days per person per year" hint="Calendar year, working days (Sundays and holidays don't count). Staff can't request beyond this; managers can.">
+                  <input name="annualLeaveDays" type="number" min={0} max={60} defaultValue={org.annualLeaveDays} className="field w-32" />
                 </Field>
               </div>
             </Card>

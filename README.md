@@ -1,12 +1,12 @@
 # CA ORG Management Tool
 
-One workspace for a chartered accountant firm: client engagements and compliance work (boards, backlogs, sprints), team availability (leave / absent / out-of-office / WFH), and GST billing (invoices, quotations, proforma, credit notes, payments).
+One workspace for a chartered accountant firm. The core is **Client → Applicable compliances → Periodic tasks**: a filing status grid, maker-checker review, filing proof, pending-document chasing and billing from filed work. Around it: team availability, GST billing, DSC/UDIN registers, reports, and a Jira-style project module for ad-hoc engagements.
 
 ## Run it locally
 
 The database is PostgreSQL on Supabase (project "PM Tool", Mumbai). Put the two connection strings in `.env`
 (Supabase → Connect → ORMs → Prisma): `DATABASE_URL` (transaction pooler, port 6543, `?pgbouncer=true`)
-and `DIRECT_URL` (session pooler, port 5432), plus `AUTH_SECRET`.
+and `DIRECT_URL` (session pooler, port 5432), plus `AUTH_SECRET`. On Vercel also set `CRON_SECRET` (daily task generation) and, only if you want open self-sign-up, `ALLOW_SIGNUP=true`. See `.env.example`.
 
 ```bash
 npm install
@@ -17,17 +17,32 @@ npm run dev        # http://localhost:3000
 Row Level Security is on for every table with no policies, so Supabase's public REST API can't read the data —
 the app talks to Postgres directly through Prisma.
 
-### Demo logins (seed data only — password `demo1234`)
+### Demo logins (demo firm only — the password is the same as the email)
 
-| Email | Role |
-|---|---|
-| partner@demo.in | Partner (admin) |
-| manager@demo.in | Manager |
-| priya@demo.in, aman@demo.in, kiran@demo.in | Staff |
+| Email / password | Role | Designation |
+|---|---|---|
+| `manager@demo.in` | Manager | Audit Manager |
+| `staff@demo.in` | Staff | Article Assistant |
+| `rohit@demo.in` | Manager | Managing Partner |
+| `aman@demo.in`, `kiran@demo.in` | Staff | Semi-qualified Assistant, Accounts Executive |
+
+**Roles:** a firm can have several **Managers** (admins: team, settings, approvals, project settings) and any number of **Staff**.
+Every member has a free-text **job designation** that managers set on the Team page.
 
 Or click **Create a workspace** on the login page to start a fresh firm.
 
 ## What's in it
+
+**Compliance (home screen)**
+- Filing status grid: client × compliance for the month, overdue in red, filters by compliance / staff / status
+- Compliance setup: editable due-date rules, default fees and document checklists, deadline extensions per period
+- Tasks generated per client and period (button, or daily Vercel Cron at 06:00 IST via `/api/cron/generate`)
+- Maker-checker: submit for review → reviewer approves & files (ARN or uploaded acknowledgement required) or sends back
+- Pending documents tracker with one-click WhatsApp / email reminders
+- DSC expiry tracker, UDIN register, time logs on tasks
+- Billing from filed tasks, monthly retainer invoices, payment reminders
+- Reports: client profitability, staff workload; firm-wide audit log; peak-season leave blackouts
+
 
 **Work management**
 - Projects with keys (`GST-12`), optional client link, project lead
@@ -45,7 +60,7 @@ Or click **Create a workspace** on the login page to start a fresh firm.
 - Leave goes to partners/managers for approval; managers can mark entries for others
 - Team calendar by month, holidays, "who's out today", monthly summary with CSV export for payroll
 - Warnings when an issue's assignee is away today or on the due date
-- Team management: roles (Partner / Manager / Staff), designations, deactivate
+- Team management: roles (Manager / Staff, multiple managers allowed), job designation per member, deactivate
 
 **Billing**
 - Tax invoices, quotations, proforma invoices, credit notes with their own number series
@@ -69,4 +84,4 @@ src/app/(app)/              every signed-in page, each with its own actions.ts
 
 ## Not built yet
 
-E-invoicing (IRN) and e-way bills via a GSP, email/WhatsApp sending, billing logged hours straight into an invoice, query language and automation rules, client portal, payroll, file attachments.
+See `FUTURE_SCOPE.md`: credentials vault, client portal, automatic WhatsApp/email sending, e-invoicing, payroll, Decimal money columns.

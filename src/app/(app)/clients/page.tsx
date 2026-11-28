@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { ENTITY_TYPES } from "@/lib/constants";
 import { formatINR } from "@/lib/gst";
-import { Avatar, Card, CardHeader, EmptyState, PageHeader, Table, Td, Th } from "@/components/ui";
+import { Avatar, Card, CardHeader, EmptyState, PageHeader, Table, Td, Th, buttonClass } from "@/components/ui";
 import { ActionForm } from "@/components/form-bits";
 import { ClientFields } from "./client-form";
 import { createClient } from "./actions";
@@ -36,12 +36,17 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
         title="Clients"
         subtitle="Your client master — used by projects and invoices."
         actions={
-          <form className="flex gap-2">
-            <input name="q" defaultValue={q} placeholder="Search name, PAN, GSTIN" className="field h-9 w-64" />
-            <Link href={inactive === "1" ? "/clients" : "/clients?inactive=1"} className="flex items-center text-sm text-muted hover:text-ink">
-              {inactive === "1" ? "Active" : "Inactive"}
+          <div className="flex flex-wrap items-center gap-2">
+            <form className="flex gap-2">
+              <input name="q" defaultValue={q} placeholder="Search name, PAN, GSTIN" className="field h-10 w-64" />
+              <Link href={inactive === "1" ? "/clients" : "/clients?inactive=1"} className="flex items-center px-2 text-sm font-bold text-muted hover:text-ink">
+                {inactive === "1" ? "Active" : "Inactive"}
+              </Link>
+            </form>
+            <Link href="/clients/import" className={buttonClass("secondary")}>
+              Import from Excel / CSV
             </Link>
-          </form>
+          </div>
         }
       />
       <div className="grid gap-5 xl:grid-cols-[1fr_400px]">

@@ -59,7 +59,7 @@ export default async function DashboardPage() {
         <p className="text-sm text-muted">{formatDate(today)} · {user.org.name}</p>
       </div>
 
-      <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="stagger focus-group mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Stat label="My open issues" value={myOpen.length} href="/my-work" />
         <Stat label="Overdue issues (firm)" value={orgOverdue} tone={orgOverdue ? "red" : undefined} />
         <Stat label="Out today" value={[...away.values()].filter((a) => a.unavailable).length} hint={`of ${members.length} people`} href="/availability" />
@@ -87,7 +87,7 @@ export default async function DashboardPage() {
           {myOpen.length === 0 ? (
             <p className="px-4 py-6 text-center text-sm text-muted">You&apos;re all caught up.</p>
           ) : (
-            <ul className="divide-y divide-line">
+            <ul className="stagger divide-y divide-line">
               {myOpen.map((i) => {
                 const overdue = i.dueDate && i.dueDate < today;
                 return (
@@ -111,7 +111,7 @@ export default async function DashboardPage() {
 
         <Card>
           <CardHeader title="Team today" action={<Link href="/availability" className="text-xs font-medium text-brand-700 hover:underline">Calendar</Link>} />
-          <ul className="divide-y divide-line">
+          <ul className="stagger divide-y divide-line">
             {members.map((m) => {
               const a = away.get(m.id);
               return (
@@ -136,7 +136,7 @@ export default async function DashboardPage() {
           {dueThisWeek.length === 0 ? (
             <p className="px-4 py-6 text-center text-sm text-muted">No deadlines this week.</p>
           ) : (
-            <ul className="divide-y divide-line">
+            <ul className="stagger divide-y divide-line">
               {dueThisWeek.map((i) => {
                 const a = i.assigneeId ? away.get(i.assigneeId) : undefined;
                 return (
@@ -160,7 +160,7 @@ export default async function DashboardPage() {
           {invoices.length === 0 ? (
             <p className="px-4 py-6 text-center text-sm text-muted">Everything is paid.</p>
           ) : (
-            <ul className="divide-y divide-line">
+            <ul className="stagger divide-y divide-line">
               {invoices.slice(0, 6).map((inv) => (
                 <li key={inv.id} className="px-4 py-2.5">
                   <div className="flex items-center justify-between gap-2">
@@ -183,7 +183,7 @@ export default async function DashboardPage() {
 
         <Card className="lg:col-span-3">
           <CardHeader title="Recent activity" />
-          <ul className="divide-y divide-line">
+          <ul className="stagger divide-y divide-line">
             {recent.map((a) => (
               <li key={a.id} className="flex items-center gap-2.5 px-4 py-2 text-sm">
                 <Avatar name={a.actor.name} size={22} />

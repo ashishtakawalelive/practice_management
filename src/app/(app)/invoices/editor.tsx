@@ -92,7 +92,7 @@ export function InvoiceEditor({
                 </option>
               ))}
             </select>
-            <span className="mt-1 block text-[11px] text-muted">{interState ? "Inter-state supply → IGST" : "Intra-state supply → CGST + SGST"}</span>
+            <span className="mt-1 block text-[12px] text-muted">{interState ? "Inter-state supply → IGST" : "Intra-state supply → CGST + SGST"}</span>
           </label>
         </div>
         <div className="grid grid-cols-2 content-start gap-3">
@@ -182,7 +182,7 @@ export function InvoiceEditor({
                   </td>
                   <td className="px-3 py-2 text-right">
                     <div className="font-medium tabular-nums">{formatINR(c?.amount ?? 0, false)}</div>
-                    <div className="text-[10px] text-muted tabular-nums">Taxable {formatINR(c?.taxable ?? 0, false)}</div>
+                    <div className="text-[11.5px] text-muted tabular-nums">Taxable {formatINR(c?.taxable ?? 0, false)}</div>
                   </td>
                   <td className="py-2 pr-2">
                     <button

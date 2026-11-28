@@ -11,7 +11,7 @@ function str(data: FormData, key: string) {
 }
 
 function safeNext(next: string) {
-  return next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
+  return next.startsWith("/") && !next.startsWith("//") ? next : "/compliance";
 }
 
 export async function login(_: FormState, data: FormData): Promise<FormState> {
@@ -25,7 +25,13 @@ export async function login(_: FormState, data: FormData): Promise<FormState> {
   redirect(safeNext(str(data, "next")));
 }
 
+/** Self-service sign-up is off unless ALLOW_SIGNUP=true (invite-only while onboarding known firms). */
+export async function signupOpen() {
+  return process.env.ALLOW_SIGNUP === "true";
+}
+
 export async function signup(_: FormState, data: FormData): Promise<FormState> {
+  if (!(await signupOpen())) return { error: "Sign-up is by invitation only. Ask your firm's manager to add you." };
   const firm = str(data, "firm");
   const name = str(data, "name");
   const email = str(data, "email").toLowerCase();
@@ -38,12 +44,12 @@ export async function signup(_: FormState, data: FormData): Promise<FormState> {
     data: {
       name: firm,
       legalName: firm,
-      users: { create: { name, email, role: "PARTNER", designation: "Partner", passwordHash: await bcrypt.hash(password, 10) } },
+      users: { create: { name, email, role: "MANAGER", designation: "Managing Partner", passwordHash: await bcrypt.hash(password, 10) } },
     },
     include: { users: true },
   });
   await startSession(org.users[0]);
-  redirect("/dashboard");
+  redirect("/compliance");
 }
 
 export async function logout() {

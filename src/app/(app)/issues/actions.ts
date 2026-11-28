@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { ISSUE_TYPES, PRIORITIES, LINK_TYPES, ISSUE_TYPE_LABEL, PRIORITY_LABEL } from "@/lib/constants";
 import { parseDuration, toDateOnly, isoDate } from "@/lib/dates";
+import { notify } from "@/lib/notify";
 import type { FormState } from "@/components/form-bits";
 
 function str(data: FormData, key: string) {
@@ -77,6 +78,7 @@ export async function createIssue(_: FormState, data: FormData): Promise<FormSta
     });
   });
 
+  await notify(user, [assigneeId], { kind: "issue.assigned", title: `Assigned to you: ${project.key}-${issue.number}`, body: title, href: `/issues/${project.key}-${issue.number}` });
   refresh();
   if (str(data, "stay") === "1") return { ok: true };
   redirect(`/issues/${project.key}-${issue.number}`);
@@ -167,6 +169,9 @@ export async function updateIssueField(issueId: string, field: string, data: For
       toValue: await displayValue(field, value),
     },
   });
+  if (field === "assigneeId" && value && value !== issue.assigneeId) {
+    await notify(user, [String(value)], { kind: "issue.assigned", title: `Assigned to you: ${issue.project.key}-${issue.number}`, body: issue.title, href: `/issues/${issue.project.key}-${issue.number}` });
+  }
   if (field === "assigneeId" && value) {
     await db.watcher.upsert({
       where: { issueId_userId: { issueId: issue.id, userId: String(value) } },
@@ -203,6 +208,13 @@ export async function addComment(issueId: string, _: FormState, data: FormData):
   const body = str(data, "body");
   if (!body) return { error: "Write something first." };
   await db.comment.create({ data: { issueId: issue.id, authorId: user.id, body } });
+  const watchers = await db.watcher.findMany({ where: { issueId: issue.id }, select: { userId: true } });
+  await notify(user, [...watchers.map((w) => w.userId), issue.assigneeId], {
+    kind: "issue.comment",
+    title: `${user.name} commented on ${issue.project.key}-${issue.number}`,
+    body: body.length > 120 ? body.slice(0, 117) + "…" : body,
+    href: `/issues/${issue.project.key}-${issue.number}`,
+  });
   await db.watcher.upsert({
     where: { issueId_userId: { issueId: issue.id, userId: user.id } },
     create: { issueId: issue.id, userId: user.id },

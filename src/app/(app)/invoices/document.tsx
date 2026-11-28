@@ -117,14 +117,14 @@ export async function InvoiceDocument({ doc, org, client }: { doc: Doc; org: Org
         </div>
         <div className="text-right">
           <h2 className="text-xl font-bold tracking-wide text-brand-700 uppercase">{DOC_TYPE_LABEL[doc.docType]}</h2>
-          {doc.docType === "INVOICE" && <p className="text-[10px] tracking-wider text-slate-500 uppercase">Original for recipient</p>}
+          {doc.docType === "INVOICE" && <p className="text-[11.5px] tracking-wider text-slate-500 uppercase">Original for recipient</p>}
         </div>
       </div>
 
       {/* Meta + parties */}
       <div className="grid grid-cols-2 border-b border-slate-200">
         <div className="border-r border-slate-200 py-3 pr-4">
-          <p className="mb-1 text-[10px] font-semibold tracking-wider text-slate-500 uppercase">{isQuote ? "Quotation for" : "Bill to"}</p>
+          <p className="mb-1 text-[11.5px] font-semibold tracking-wider text-slate-500 uppercase">{isQuote ? "Quotation for" : "Bill to"}</p>
           <p className="text-sm font-semibold text-ink">{client.name}</p>
           {client.address && <p className="text-slate-600">{client.address}</p>}
           <p className="text-slate-600">{[client.city, stateName(client.stateCode), client.pincode].filter(Boolean).join(", ")}</p>
@@ -167,7 +167,7 @@ export async function InvoiceDocument({ doc, org, client }: { doc: Doc; org: Org
       {/* Lines */}
       <table className="mt-4 w-full border-collapse">
         <thead>
-          <tr className="bg-brand-700 text-left text-[10px] tracking-wide text-white uppercase">
+          <tr className="bg-brand-700 text-left text-[11.5px] tracking-wide text-white uppercase">
             <th className="px-2 py-1.5 font-semibold">#</th>
             <th className="px-2 py-1.5 font-semibold">Item</th>
             <th className="px-2 py-1.5 font-semibold">HSN/SAC</th>
@@ -193,7 +193,7 @@ export async function InvoiceDocument({ doc, org, client }: { doc: Doc; org: Org
               <td className="px-2 py-1.5 text-right tabular-nums">{money(l.taxable)}</td>
               <td className="px-2 py-1.5 text-right whitespace-nowrap tabular-nums">
                 {money(l.cgst + l.sgst + l.igst)}
-                <div className="text-[10px] text-slate-500">({l.gstRate}%)</div>
+                <div className="text-[11.5px] text-slate-500">({l.gstRate}%)</div>
               </td>
               <td className="px-2 py-1.5 text-right font-medium tabular-nums">{money(l.amount)}</td>
             </tr>
@@ -204,7 +204,7 @@ export async function InvoiceDocument({ doc, org, client }: { doc: Doc; org: Org
       {/* Totals */}
       <div className="mt-3 flex justify-between gap-6">
         <div className="flex-1">
-          <p className="text-[10px] font-semibold tracking-wider text-slate-500 uppercase">Amount in words</p>
+          <p className="text-[11.5px] font-semibold tracking-wider text-slate-500 uppercase">Amount in words</p>
           <p className="font-medium text-ink">{amountInWords(doc.total)}</p>
         </div>
         <table className="w-64">
@@ -286,11 +286,11 @@ export async function InvoiceDocument({ doc, org, client }: { doc: Doc; org: Org
               {upiQr && (
                 <div className="text-center">
                   <div className="h-24 w-24" dangerouslySetInnerHTML={{ __html: upiQr }} />
-                  <p className="mt-1 text-[9px] text-slate-500">Scan to pay via UPI</p>
+                  <p className="mt-1 text-[11px] text-slate-500">Scan to pay via UPI</p>
                 </div>
               )}
               <div>
-                <p className="mb-1 text-[10px] font-semibold tracking-wider text-slate-500 uppercase">Bank details</p>
+                <p className="mb-1 text-[11.5px] font-semibold tracking-wider text-slate-500 uppercase">Bank details</p>
                 <dl className="grid grid-cols-[auto_1fr] gap-x-3">
                   {org.bankName && (
                     <>
@@ -328,13 +328,13 @@ export async function InvoiceDocument({ doc, org, client }: { doc: Doc; org: Org
           )}
           {doc.notes && (
             <div>
-              <p className="text-[10px] font-semibold tracking-wider text-slate-500 uppercase">Notes</p>
+              <p className="text-[11.5px] font-semibold tracking-wider text-slate-500 uppercase">Notes</p>
               <p className="whitespace-pre-wrap">{doc.notes}</p>
             </div>
           )}
           {doc.terms && (
             <div>
-              <p className="text-[10px] font-semibold tracking-wider text-slate-500 uppercase">Terms & conditions</p>
+              <p className="text-[11.5px] font-semibold tracking-wider text-slate-500 uppercase">Terms & conditions</p>
               <p className="whitespace-pre-wrap text-slate-600">{doc.terms}</p>
             </div>
           )}
@@ -344,7 +344,7 @@ export async function InvoiceDocument({ doc, org, client }: { doc: Doc; org: Org
           <div className="mt-16 border-t border-slate-300 pt-1 text-slate-500">Authorised signatory</div>
         </div>
       </div>
-      <p className="mt-6 text-center text-[9px] text-slate-400">This is a computer-generated document.</p>
+      <p className="mt-6 text-center text-[11px] text-slate-400">This is a computer-generated document.</p>
     </div>
   );
 }

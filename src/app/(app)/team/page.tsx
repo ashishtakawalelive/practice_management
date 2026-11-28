@@ -29,7 +29,7 @@ export default async function TeamPage() {
                 <Th>Member</Th>
                 <Th>Today</Th>
                 <Th className="text-right">Open issues</Th>
-                <Th>Role & designation</Th>
+                <Th>Role, job designation, cost/hr</Th>
                 <Th />
               </tr>
             </thead>
@@ -52,16 +52,17 @@ export default async function TeamPage() {
                     <Td>{!m.active ? <Badge>Deactivated</Badge> : a ? <Badge tone={a.type === "WFH" ? "blue" : "amber"}>{a.label}</Badge> : <Badge tone="green">Available</Badge>}</Td>
                     <Td className="text-right tabular-nums">{open(m.id)}</Td>
                     <Td>
-                      {manager && m.id !== user.id ? (
+                      {manager ? (
                         <form action={updateMember.bind(null, m.id)} className="flex items-center gap-2">
-                          <select name="role" defaultValue={m.role} className="field h-8 w-28 py-1 text-xs">
+                          <select name="role" defaultValue={m.role} disabled={m.id === user.id} title={m.id === user.id ? "You can't change your own role" : undefined} className="field h-8 w-28 py-1 text-xs">
                             {Object.entries(ROLE_LABEL).map(([k, v]) => (
                               <option key={k} value={k}>
                                 {v}
                               </option>
                             ))}
                           </select>
-                          <input name="designation" defaultValue={m.designation ?? ""} placeholder="Designation" className="field h-8 w-44 py-1 text-xs" />
+                          <input name="designation" defaultValue={m.designation ?? ""} placeholder="Job designation" className="field h-8 w-44 py-1 text-xs" />
+                          <input name="costPerHour" type="number" min={0} step="1" defaultValue={m.costPerHour ?? ""} placeholder="₹/hr" title="Internal cost per hour (for client profitability)" className="field h-8 w-20 py-1 text-xs" />
                           <button className="text-xs font-medium text-brand-700 hover:underline">Save</button>
                         </form>
                       ) : (
@@ -89,7 +90,7 @@ export default async function TeamPage() {
         <div className="space-y-5 self-start">
           {manager && (
             <Card>
-              <CardHeader title="Add member" subtitle="Share the temporary password with them directly." />
+              <CardHeader title="Add member" subtitle="Add a manager or staff member. Share the temporary password with them directly." />
               <ActionForm action={addMember} resetOnSuccess className="space-y-3 p-4">
                 <Field label="Full name">
                   <input name="name" required className="field" />
@@ -107,8 +108,8 @@ export default async function TeamPage() {
                       ))}
                     </select>
                   </Field>
-                  <Field label="Designation">
-                    <input name="designation" placeholder="Article Assistant" className="field" />
+                  <Field label="Job designation">
+                    <input name="designation" required placeholder="e.g. Article Assistant" className="field" />
                   </Field>
                 </div>
                 <Field label="Temporary password">

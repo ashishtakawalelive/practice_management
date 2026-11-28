@@ -1,23 +1,299 @@
 @import "tailwindcss";
 
-/* CA ORG brand palette (deep teal) and neutral surface tokens */
+/*
+ * CA ORG — Graphite.
+ * One neutral scale for everything; a single muted red is reserved for overdue and errors.
+ * Contrast: ink on canvas ≈ 15:1, muted ≈ 6.8:1, white on primary ≈ 13:1.
+ */
 @theme {
-  --color-brand-50: #effaf8;
-  --color-brand-100: #d6f2ec;
-  --color-brand-200: #aee4d9;
-  --color-brand-300: #7bcfc0;
-  --color-brand-400: #48b3a3;
-  --color-brand-500: #2a9888;
-  --color-brand-600: #1d7a6e;
-  --color-brand-700: #1a625a;
-  --color-brand-800: #194f49;
-  --color-brand-900: #17423d;
-  --color-ink: #16202b;
-  --color-muted: #64707d;
-  --color-line: #e3e7ec;
-  --color-canvas: #f5f7f9;
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  /* Graphite: one neutral scale. Every colour family used in the UI maps onto it. */
+  --color-brand-50: #f1f1ef;
+  --color-brand-100: #e6e6e3;
+  --color-brand-200: #d3d3cf;
+  --color-brand-300: #b3b4b1;
+  --color-brand-400: #8a8c8d;
+  --color-brand-500: #55585d;
+  --color-brand-600: #2b2d31;
+  --color-brand-700: #1e2023;
+  --color-brand-800: #17181a;
+  --color-brand-900: #101113;
+  --color-slate-50: #f6f6f5;
+  --color-slate-100: #ededeb;
+  --color-slate-200: #dddddb;
+  --color-slate-300: #c4c5c3;
+  --color-slate-400: #9c9e9f;
+  --color-slate-500: #74777b;
+  --color-slate-600: #55585d;
+  --color-slate-700: #3d4045;
+  --color-slate-800: #2b2d31;
+  --color-slate-900: #1e2023;
+  --color-slate-950: #141517;
+  --color-gray-50: #f6f6f5;
+  --color-gray-100: #ededeb;
+  --color-gray-200: #dddddb;
+  --color-gray-300: #c4c5c3;
+  --color-gray-400: #9c9e9f;
+  --color-gray-500: #74777b;
+  --color-gray-600: #55585d;
+  --color-gray-700: #3d4045;
+  --color-gray-800: #2b2d31;
+  --color-gray-900: #1e2023;
+  --color-gray-950: #141517;
+  --color-zinc-50: #f6f6f5;
+  --color-zinc-100: #ededeb;
+  --color-zinc-200: #dddddb;
+  --color-zinc-300: #c4c5c3;
+  --color-zinc-400: #9c9e9f;
+  --color-zinc-500: #74777b;
+  --color-zinc-600: #55585d;
+  --color-zinc-700: #3d4045;
+  --color-zinc-800: #2b2d31;
+  --color-zinc-900: #1e2023;
+  --color-zinc-950: #141517;
+  --color-neutral-50: #f6f6f5;
+  --color-neutral-100: #ededeb;
+  --color-neutral-200: #dddddb;
+  --color-neutral-300: #c4c5c3;
+  --color-neutral-400: #9c9e9f;
+  --color-neutral-500: #74777b;
+  --color-neutral-600: #55585d;
+  --color-neutral-700: #3d4045;
+  --color-neutral-800: #2b2d31;
+  --color-neutral-900: #1e2023;
+  --color-neutral-950: #141517;
+  --color-stone-50: #f6f6f5;
+  --color-stone-100: #ededeb;
+  --color-stone-200: #dddddb;
+  --color-stone-300: #c4c5c3;
+  --color-stone-400: #9c9e9f;
+  --color-stone-500: #74777b;
+  --color-stone-600: #55585d;
+  --color-stone-700: #3d4045;
+  --color-stone-800: #2b2d31;
+  --color-stone-900: #1e2023;
+  --color-stone-950: #141517;
+  --color-emerald-50: #f6f6f5;
+  --color-emerald-100: #ededeb;
+  --color-emerald-200: #dddddb;
+  --color-emerald-300: #c4c5c3;
+  --color-emerald-400: #9c9e9f;
+  --color-emerald-500: #74777b;
+  --color-emerald-600: #55585d;
+  --color-emerald-700: #3d4045;
+  --color-emerald-800: #2b2d31;
+  --color-emerald-900: #1e2023;
+  --color-emerald-950: #141517;
+  --color-green-50: #f6f6f5;
+  --color-green-100: #ededeb;
+  --color-green-200: #dddddb;
+  --color-green-300: #c4c5c3;
+  --color-green-400: #9c9e9f;
+  --color-green-500: #74777b;
+  --color-green-600: #55585d;
+  --color-green-700: #3d4045;
+  --color-green-800: #2b2d31;
+  --color-green-900: #1e2023;
+  --color-green-950: #141517;
+  --color-teal-50: #f6f6f5;
+  --color-teal-100: #ededeb;
+  --color-teal-200: #dddddb;
+  --color-teal-300: #c4c5c3;
+  --color-teal-400: #9c9e9f;
+  --color-teal-500: #74777b;
+  --color-teal-600: #55585d;
+  --color-teal-700: #3d4045;
+  --color-teal-800: #2b2d31;
+  --color-teal-900: #1e2023;
+  --color-teal-950: #141517;
+  --color-sky-50: #f6f6f5;
+  --color-sky-100: #ededeb;
+  --color-sky-200: #dddddb;
+  --color-sky-300: #c4c5c3;
+  --color-sky-400: #9c9e9f;
+  --color-sky-500: #74777b;
+  --color-sky-600: #55585d;
+  --color-sky-700: #3d4045;
+  --color-sky-800: #2b2d31;
+  --color-sky-900: #1e2023;
+  --color-sky-950: #141517;
+  --color-blue-50: #f6f6f5;
+  --color-blue-100: #ededeb;
+  --color-blue-200: #dddddb;
+  --color-blue-300: #c4c5c3;
+  --color-blue-400: #9c9e9f;
+  --color-blue-500: #74777b;
+  --color-blue-600: #55585d;
+  --color-blue-700: #3d4045;
+  --color-blue-800: #2b2d31;
+  --color-blue-900: #1e2023;
+  --color-blue-950: #141517;
+  --color-indigo-50: #f6f6f5;
+  --color-indigo-100: #ededeb;
+  --color-indigo-200: #dddddb;
+  --color-indigo-300: #c4c5c3;
+  --color-indigo-400: #9c9e9f;
+  --color-indigo-500: #74777b;
+  --color-indigo-600: #55585d;
+  --color-indigo-700: #3d4045;
+  --color-indigo-800: #2b2d31;
+  --color-indigo-900: #1e2023;
+  --color-indigo-950: #141517;
+  --color-violet-50: #f6f6f5;
+  --color-violet-100: #ededeb;
+  --color-violet-200: #dddddb;
+  --color-violet-300: #c4c5c3;
+  --color-violet-400: #9c9e9f;
+  --color-violet-500: #74777b;
+  --color-violet-600: #55585d;
+  --color-violet-700: #3d4045;
+  --color-violet-800: #2b2d31;
+  --color-violet-900: #1e2023;
+  --color-violet-950: #141517;
+  --color-purple-50: #f6f6f5;
+  --color-purple-100: #ededeb;
+  --color-purple-200: #dddddb;
+  --color-purple-300: #c4c5c3;
+  --color-purple-400: #9c9e9f;
+  --color-purple-500: #74777b;
+  --color-purple-600: #55585d;
+  --color-purple-700: #3d4045;
+  --color-purple-800: #2b2d31;
+  --color-purple-900: #1e2023;
+  --color-purple-950: #141517;
+  --color-amber-50: #f6f6f5;
+  --color-amber-100: #ededeb;
+  --color-amber-200: #dddddb;
+  --color-amber-300: #c4c5c3;
+  --color-amber-400: #9c9e9f;
+  --color-amber-500: #74777b;
+  --color-amber-600: #55585d;
+  --color-amber-700: #3d4045;
+  --color-amber-800: #2b2d31;
+  --color-amber-900: #1e2023;
+  --color-amber-950: #141517;
+  --color-yellow-50: #f6f6f5;
+  --color-yellow-100: #ededeb;
+  --color-yellow-200: #dddddb;
+  --color-yellow-300: #c4c5c3;
+  --color-yellow-400: #9c9e9f;
+  --color-yellow-500: #74777b;
+  --color-yellow-600: #55585d;
+  --color-yellow-700: #3d4045;
+  --color-yellow-800: #2b2d31;
+  --color-yellow-900: #1e2023;
+  --color-yellow-950: #141517;
+  --color-orange-50: #f6f6f5;
+  --color-orange-100: #ededeb;
+  --color-orange-200: #dddddb;
+  --color-orange-300: #c4c5c3;
+  --color-orange-400: #9c9e9f;
+  --color-orange-500: #74777b;
+  --color-orange-600: #55585d;
+  --color-orange-700: #3d4045;
+  --color-orange-800: #2b2d31;
+  --color-orange-900: #1e2023;
+  --color-orange-950: #141517;
+  --color-rose-50: #f6f6f5;
+  --color-rose-100: #ededeb;
+  --color-rose-200: #dddddb;
+  --color-rose-300: #c4c5c3;
+  --color-rose-400: #9c9e9f;
+  --color-rose-500: #74777b;
+  --color-rose-600: #55585d;
+  --color-rose-700: #3d4045;
+  --color-rose-800: #2b2d31;
+  --color-rose-900: #1e2023;
+  --color-rose-950: #141517;
+  --color-pink-50: #f6f6f5;
+  --color-pink-100: #ededeb;
+  --color-pink-200: #dddddb;
+  --color-pink-300: #c4c5c3;
+  --color-pink-400: #9c9e9f;
+  --color-pink-500: #74777b;
+  --color-pink-600: #55585d;
+  --color-pink-700: #3d4045;
+  --color-pink-800: #2b2d31;
+  --color-pink-900: #1e2023;
+  --color-pink-950: #141517;
+  --color-cyan-50: #f6f6f5;
+  --color-cyan-100: #ededeb;
+  --color-cyan-200: #dddddb;
+  --color-cyan-300: #c4c5c3;
+  --color-cyan-400: #9c9e9f;
+  --color-cyan-500: #74777b;
+  --color-cyan-600: #55585d;
+  --color-cyan-700: #3d4045;
+  --color-cyan-800: #2b2d31;
+  --color-cyan-900: #1e2023;
+  --color-cyan-950: #141517;
+  --color-lime-50: #f6f6f5;
+  --color-lime-100: #ededeb;
+  --color-lime-200: #dddddb;
+  --color-lime-300: #c4c5c3;
+  --color-lime-400: #9c9e9f;
+  --color-lime-500: #74777b;
+  --color-lime-600: #55585d;
+  --color-lime-700: #3d4045;
+  --color-lime-800: #2b2d31;
+  --color-lime-900: #1e2023;
+  --color-lime-950: #141517;
+  --color-fuchsia-50: #f6f6f5;
+  --color-fuchsia-100: #ededeb;
+  --color-fuchsia-200: #dddddb;
+  --color-fuchsia-300: #c4c5c3;
+  --color-fuchsia-400: #9c9e9f;
+  --color-fuchsia-500: #74777b;
+  --color-fuchsia-600: #55585d;
+  --color-fuchsia-700: #3d4045;
+  --color-fuchsia-800: #2b2d31;
+  --color-fuchsia-900: #1e2023;
+  --color-fuchsia-950: #141517;
+  --color-red-50: #faf3f2;
+  --color-red-100: #f3e3e0;
+  --color-red-200: #e7c8c2;
+  --color-red-300: #d4a198;
+  --color-red-400: #b96d62;
+  --color-red-500: #9d4d42;
+  --color-red-600: #853e34;
+  --color-red-700: #6f332b;
+  --color-red-800: #5b2a24;
+  --color-red-900: #49231e;
+  --color-red-950: #2e1512;
+  --color-navy-700: #3d4045;
+  --color-navy-800: #2b2d31;
+  --color-navy-900: #1e2023;
+  --color-navy-950: #141517;
+  --color-acid-100: #ededeb;
+  --color-acid-300: #c4c5c3;
+  --color-acid-400: #3d4045;
+  --color-acid-500: #2b2d31;
+  --color-acid-700: #1e2023;
+
+  --color-ink: #1a1b1e;
+  --color-muted: #55585d;
+  --color-line: #dcdcd8;
+  --color-canvas: #f3f3f1;
+
+  --font-sans: var(--font-body-face), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-body-face), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono-face), ui-monospace, monospace;
+
+  --text-xs: 0.8rem;
+  --text-xs--line-height: 1.1rem;
+  --text-sm: 0.9333rem;
+  --text-sm--line-height: 1.4rem;
+
+  --default-transition-duration: 170ms;
+  --default-transition-timing-function: cubic-bezier(0.1, 0.9, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-snap: cubic-bezier(0.1, 0.9, 0.2, 1);
+
+  --shadow-card: 0 1px 2px rgb(20 21 23 / 0.05);
+  --shadow-raised: 0 8px 24px -10px rgb(20 21 23 / 0.22), 0 1px 3px rgb(20 21 23 / 0.06);
+}
+
+html {
+  font-size: 15px;
 }
 
 html,
@@ -28,21 +304,201 @@ body {
 
 body {
   font-family: var(--font-sans);
+  font-weight: 500;
   -webkit-font-smoothing: antialiased;
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3 {
+  font-feature-settings: "ss01" 1;
 }
 
 ::selection {
-  background: var(--color-brand-200);
+  background: #c4c5c3;
+  color: #141517;
 }
 
-/* Form controls share one look. In the components layer so utilities (w-auto, h-8, pl-7…) can override. */
+:focus-visible {
+  outline: 2px solid var(--color-brand-500);
+  outline-offset: 2px;
+}
+
 @layer components {
   .field {
-    @apply w-full rounded-md border border-line bg-white px-3 py-2 text-sm text-ink shadow-xs outline-none transition placeholder:text-muted/70 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 disabled:bg-canvas;
+    @apply w-full rounded-lg border border-[#cfcfcb] bg-white px-3 py-2 text-sm font-medium text-ink shadow-xs outline-none transition placeholder:font-normal placeholder:text-[#74777b] hover:border-[#9c9e9f] focus:border-[#55585d] focus:ring-4 focus:ring-[#e6e6e3] disabled:bg-canvas disabled:text-muted;
   }
   .label {
-    @apply mb-1 block text-xs font-medium text-muted;
+    @apply mb-1 block text-[13px] font-bold text-[#3d4045];
   }
+}
+
+/* ───────── Motion ───────── */
+
+/* 1. Squash & stretch on press, springing back past rest on release. */
+.squash {
+  transition:
+    transform 260ms var(--ease-spring),
+    background-color 170ms var(--ease-snap),
+    border-color 170ms var(--ease-snap),
+    box-shadow 170ms var(--ease-snap),
+    color 170ms var(--ease-snap);
+}
+.squash:active {
+  transform: scaleX(1.05) scaleY(0.9);
+  transition-duration: 90ms;
+}
+
+/* Page entrance on every navigation (template.tsx re-mounts per route). */
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.page-enter {
+  animation: page-in 420ms var(--ease-snap) both;
+}
+
+/* 5. Follow-through: children rise in sequence and overshoot slightly before settling. */
+@keyframes rise {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+.stagger > * {
+  animation: rise 520ms var(--ease-snap) both;
+}
+.stagger > *:nth-child(1) { animation-delay: 30ms; }
+.stagger > *:nth-child(2) { animation-delay: 80ms; }
+.stagger > *:nth-child(3) { animation-delay: 130ms; }
+.stagger > *:nth-child(4) { animation-delay: 180ms; }
+.stagger > *:nth-child(5) { animation-delay: 230ms; }
+.stagger > *:nth-child(6) { animation-delay: 280ms; }
+.stagger > *:nth-child(7) { animation-delay: 330ms; }
+.stagger > *:nth-child(n + 8) { animation-delay: 380ms; }
+
+/* 3. Staging the focus: hovering one item dims and softens its siblings. */
+.focus-group > * {
+  transition:
+    opacity 300ms ease-in-out,
+    filter 300ms ease-in-out,
+    transform 300ms var(--ease-snap);
+}
+.focus-group:has(> *:hover) > *:not(:hover) {
+  opacity: 0.72;
+}
+.focus-group > *:hover {
+  transform: translateY(-2px);
+}
+/* Row variant for tables: dim other rows, never blur text you might be reading. */
+.focus-rows:has(> tr:hover) > tr:not(:hover) {
+  opacity: 0.7;
+}
+.focus-rows > tr {
+  transition: opacity 250ms ease-in-out;
+}
+
+/* 2. Anticipation: send icons wind up on hover, then fly off on press. */
+.send-icon {
+  transition: transform 150ms ease-out;
+}
+.group:hover .send-icon {
+  transform: translate(-3px, 3px) scale(0.9);
+}
+.group:active .send-icon {
+  transform: translate(14px, -14px) scale(1.1);
+  opacity: 0;
+  transition:
+    transform 300ms ease-in,
+    opacity 300ms ease-in;
+}
+
+/* 10. Exaggerated feedback: burst used when a filing is approved. */
+@keyframes pop {
+  0% {
+    transform: scale(0.6);
+  }
+  45% {
+    transform: scale(1.5);
+  }
+  70% {
+    transform: scale(0.92);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes particle {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) scale(0.4);
+  }
+}
+.burst-pop {
+  animation: pop 700ms var(--ease-spring) both;
+}
+.burst-particle {
+  animation: particle 800ms var(--ease-snap) both;
+}
+
+/* Live dot for urgent counts (secondary, ambient action). */
+@keyframes ping-soft {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+.live-dot {
+  position: relative;
+}
+.live-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: currentColor;
+  animation: ping-soft 1.6s var(--ease-snap) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+  .focus-group:has(> *:hover) > *:not(:hover) {
+    filter: none;
+  }
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #c4c5c3 transparent;
 }
 
 /* Print: only the invoice document */
@@ -51,10 +507,11 @@ body {
     size: A4;
     margin: 10mm;
   }
-  body {
-    background: white;
+  body,
+  .app-canvas {
+    background: white !important;
   }
-  .no-print {
+    .no-print {
     display: none !important;
   }
   .app-shell,
@@ -66,6 +523,9 @@ body {
   .app-shell main > div {
     padding: 0 !important;
     max-width: none !important;
+  }
+  .page-enter {
+    animation: none !important;
   }
   .print-block {
     display: block !important;

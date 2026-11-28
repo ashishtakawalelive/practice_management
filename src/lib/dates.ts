@@ -27,8 +27,12 @@ export function addDays(d: Date, n: number) {
 }
 
 const fmt = new Intl.DateTimeFormat("en-IN", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" });
+const fmtIST = new Intl.DateTimeFormat("en-IN", { day: "2-digit", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
+/** Calendar dates (stored at UTC midnight) print as-is; real timestamps print in Indian time. */
 export function formatDate(d?: Date | null) {
-  return d ? fmt.format(d) : "—";
+  if (!d) return "—";
+  const isCalendarDate = d.getUTCHours() === 0 && d.getUTCMinutes() === 0 && d.getUTCSeconds() === 0 && d.getUTCMilliseconds() === 0;
+  return (isCalendarDate ? fmt : fmtIST).format(d);
 }
 
 const fmtShort = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", timeZone: "UTC" });

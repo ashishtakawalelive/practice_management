@@ -166,7 +166,7 @@ export default async function BacklogPage({ params }: { params: Promise<{ key: s
                   <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100">
                     <div className="h-full bg-violet-500" style={{ width: `${total ? (done / total) * 100 : 0}%` }} />
                   </div>
-                  <span className="text-[10px] tabular-nums text-muted">
+                  <span className="text-[11.5px] tabular-nums text-muted">
                     {done}/{total}
                   </span>
                 </div>
@@ -197,7 +197,7 @@ function IssueRows({ rows, projectKey, sprints, empty }: { rows: Row[]; projectK
           <Link href={`/issues/${projectKey}-${i.number}`} className="min-w-0 flex-1 truncate text-sm hover:text-brand-700">
             {i.title}
           </Link>
-          {i.epic && <span className="hidden max-w-36 truncate rounded bg-violet-50 px-1.5 text-[10px] font-medium text-violet-700 md:inline">{i.epic.title}</span>}
+          {i.epic && <span className="hidden max-w-36 truncate rounded bg-violet-50 px-1.5 text-[11.5px] font-medium text-violet-700 md:inline">{i.epic.title}</span>}
           <StatusBadge name={i.status.name} category={i.status.category} />
           <PriorityIcon priority={i.priority} />
           <span className="w-6 text-center text-xs tabular-nums text-muted">{i.storyPoints ?? "–"}</span>

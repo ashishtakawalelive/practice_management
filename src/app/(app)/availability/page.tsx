@@ -3,19 +3,20 @@ import { ChevronLeft, ChevronRight, Download } from "lucide-react";
 import { db } from "@/lib/db";
 import { canManage, requireUser } from "@/lib/auth";
 import { AVAILABILITY_LABEL } from "@/lib/constants";
-import { formatDate, formatDateShort, isoDate, todayIST } from "@/lib/dates";
+import { addDays, formatDate, formatDateShort, isoDate, todayIST } from "@/lib/dates";
 import { parseMonth, sameDay, WEEKLY_OFF, workingDaysIn } from "@/lib/calendar";
+import { leaveUsed } from "@/lib/availability";
 import { Avatar, Badge, Card, CardHeader, Field, PageHeader, Table, Td, Th, buttonClass, cn } from "@/components/ui";
 import { ActionForm, SubmitButton, ConfirmButton } from "@/components/form-bits";
-import { markAvailability, decideEntry, cancelEntry, addHoliday, deleteHoliday } from "./actions";
+import { markAvailability, decideEntry, cancelEntry, addHoliday, deleteHoliday, addBlackout, deleteBlackout } from "./actions";
 
 export const metadata = { title: "Availability" };
 
 const CELL: Record<string, string> = {
-  LEAVE: "bg-amber-400 text-white",
-  ABSENT: "bg-red-500 text-white",
-  OOO: "bg-violet-500 text-white",
-  WFH: "bg-sky-400 text-white",
+  LEAVE: "bg-[#3d4045] text-white",
+  ABSENT: "bg-[#1e2023] text-white",
+  OOO: "bg-[#74777b] text-white",
+  WFH: "bg-white text-[#1e2023] ring-1 ring-inset ring-[#74777b]",
 };
 const SHORT: Record<string, string> = { LEAVE: "L", ABSENT: "A", OOO: "O", WFH: "W" };
 const TONE: Record<string, "amber" | "red" | "violet" | "blue"> = { LEAVE: "amber", ABSENT: "red", OOO: "violet", WFH: "blue" };
@@ -42,6 +43,10 @@ export default async function AvailabilityPage({ searchParams }: { searchParams:
     }),
   ]);
 
+  const myLeave = await leaveUsed(user.orgId, user.id, today.getUTCFullYear());
+  const quota = user.org.annualLeaveDays;
+  const blackouts = await db.leaveBlackout.findMany({ where: { orgId: user.orgId, endDate: { gte: addDays(today, -31) } }, orderBy: { startDate: "asc" } });
+  const blackoutOn = (d: Date) => blackouts.find((b) => b.startDate <= d && b.endDate >= d);
   const holidayMap = new Map(holidays.map((h) => [h.date.getTime(), h.name]));
   const holidaySet = new Set(holidayMap.keys());
   const outToday = entries.filter((e) => e.status === "APPROVED" && e.startDate <= today && e.endDate >= today);
@@ -93,10 +98,10 @@ export default async function AvailabilityPage({ searchParams }: { searchParams:
                   <ChevronRight className="h-4 w-4" />
                 </Link>
               </div>
-              <div className="flex flex-wrap gap-3 text-[11px] text-muted">
+              <div className="flex flex-wrap gap-3 text-[12px] text-muted">
                 {Object.entries(SHORT).map(([k, s]) => (
                   <span key={k} className="inline-flex items-center gap-1">
-                    <span className={cn("inline-flex h-4 w-4 items-center justify-center rounded text-[9px] font-bold", CELL[k])}>{s}</span>
+                    <span className={cn("inline-flex h-4 w-4 items-center justify-center rounded text-[11px] font-bold", CELL[k])}>{s}</span>
                     {AVAILABILITY_LABEL[k]}
                   </span>
                 ))}
@@ -115,14 +120,15 @@ export default async function AvailabilityPage({ searchParams }: { searchParams:
                       return (
                         <th
                           key={d.getTime()}
-                          title={holidayMap.get(d.getTime())}
+                          title={holidayMap.get(d.getTime()) ?? (blackoutOn(d) ? `Leave blocked: ${blackoutOn(d)!.reason}` : undefined)}
                           className={cn(
                             "min-w-7 border-b border-line px-0 py-1 text-center font-normal",
                             off ? "bg-slate-50 text-slate-400" : "text-muted",
+                            blackoutOn(d) && "border-t-2 border-t-red-400",
                             sameDay(d, today) && "bg-brand-50 font-semibold text-brand-700",
                           )}
                         >
-                          <div className="text-[9px] uppercase">{["S", "M", "T", "W", "T", "F", "S"][d.getUTCDay()]}</div>
+                          <div className="text-[11px] uppercase">{["S", "M", "T", "W", "T", "F", "S"][d.getUTCDay()]}</div>
                           {d.getUTCDate()}
                         </th>
                       );
@@ -147,8 +153,8 @@ export default async function AvailabilityPage({ searchParams }: { searchParams:
                               <span
                                 title={`${AVAILABILITY_LABEL[e.type]}${e.halfDay ? " (half day)" : ""}${e.status === "PENDING" ? " — pending approval" : ""}${e.note ? `: ${e.note}` : ""}`}
                                 className={cn(
-                                  "inline-flex h-5 w-full items-center justify-center rounded text-[9px] font-bold",
-                                  e.status === "PENDING" ? "border border-dashed border-amber-500 bg-amber-50 text-amber-700" : CELL[e.type],
+                                  "inline-flex h-5 w-full items-center justify-center rounded text-[11px] font-bold",
+                                  e.status === "PENDING" ? "border border-dashed border-[#55585d] bg-white text-[#3d4045]" : CELL[e.type],
                                   e.halfDay && "opacity-70",
                                 )}
                               >
@@ -209,6 +215,19 @@ export default async function AvailabilityPage({ searchParams }: { searchParams:
         </div>
 
         <div className="space-y-5 self-start">
+          <Card className="px-5 py-4">
+            <p className="text-[13px] font-bold tracking-wide text-[#3d4045] uppercase">Your leave · {today.getUTCFullYear()}</p>
+            <div className="mt-1 flex items-baseline gap-2">
+              <span className="text-[2rem] leading-none font-extrabold tabular-nums">{Math.max(0, quota - myLeave.used)}</span>
+              <span className="text-sm font-semibold text-muted">
+                days left · {myLeave.used} of {quota} used
+              </span>
+            </div>
+            <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#ededeb]">
+              <div className={cn("h-full rounded-full", myLeave.used > quota ? "bg-red-500" : "bg-ink")} style={{ width: `${Math.min(100, quota ? (myLeave.used / quota) * 100 : 0)}%` }} />
+            </div>
+            <p className="mt-2 text-xs font-medium text-muted">Includes pending requests. Set the yearly quota in Firm settings.</p>
+          </Card>
           <Card>
             <CardHeader title="Mark your status" subtitle="Leave needs approval. OOO and WFH are recorded straight away." />
             <ActionForm action={markAvailability} resetOnSuccess className="space-y-3 p-4">
@@ -311,6 +330,41 @@ export default async function AvailabilityPage({ searchParams }: { searchParams:
                   </li>
                 ))}
               </ul>
+            )}
+          </Card>
+
+          <Card>
+            <CardHeader title="Leave blackout periods" subtitle="Peak filing weeks. Staff can't request leave on these dates." />
+            <ul className="divide-y divide-line">
+              {blackouts.length === 0 && <li className="px-4 py-3 text-sm text-muted">No blackout periods.</li>}
+              {blackouts.map((b) => (
+                <li key={b.id} className="flex items-center gap-2 px-4 py-2 text-sm">
+                  <span className="w-36 text-xs text-muted">
+                    {formatDateShort(b.startDate)}
+                    {!sameDay(b.startDate, b.endDate) && ` – ${formatDateShort(b.endDate)}`}
+                  </span>
+                  <span className="flex-1">{b.reason}</span>
+                  {manager && (
+                    <form action={deleteBlackout.bind(null, b.id)}>
+                      <button className="text-xs text-muted hover:text-red-700">Remove</button>
+                    </form>
+                  )}
+                </li>
+              ))}
+            </ul>
+            {manager && (
+              <ActionForm action={addBlackout} resetOnSuccess className="space-y-2 border-t border-line px-4 py-3">
+                <div className="grid grid-cols-2 gap-2">
+                  <input type="date" name="startDate" required className="field h-8 py-1 text-xs" />
+                  <input type="date" name="endDate" className="field h-8 py-1 text-xs" />
+                </div>
+                <div className="flex gap-2">
+                  <input name="reason" required placeholder="e.g. GSTR-3B & TDS week" className="field h-8 flex-1 py-1 text-xs" />
+                  <SubmitButton size="sm" variant="secondary">
+                    Block
+                  </SubmitButton>
+                </div>
+              </ActionForm>
             )}
           </Card>
 

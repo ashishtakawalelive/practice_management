@@ -1,10 +1,9 @@
 export const APP_NAME = "CA ORG";
 export const APP_TAGLINE = "Management Tool";
 
-export const ROLES = ["PARTNER", "MANAGER", "STAFF"] as const;
+export const ROLES = ["MANAGER", "STAFF"] as const;
 export type Role = (typeof ROLES)[number];
 export const ROLE_LABEL: Record<string, string> = {
-  PARTNER: "Partner",
   MANAGER: "Manager",
   STAFF: "Staff",
 };
@@ -148,3 +147,30 @@ export function stateName(code?: string | null) {
   if (!code) return "";
   return STATES.find((s) => s.code === code)?.name ?? code;
 }
+
+/* ───────── Notices ───────── */
+export const NOTICE_STATUSES = ["RECEIVED", "DRAFTING", "REPLIED", "HEARING", "CLOSED"];
+export const NOTICE_STATUS_LABEL: Record<string, string> = {
+  RECEIVED: "Received",
+  DRAFTING: "Drafting reply",
+  REPLIED: "Replied",
+  HEARING: "Hearing",
+  CLOSED: "Closed",
+};
+export const NOTICE_AUTHORITIES: Record<string, string> = {
+  GST: "GST",
+  INCOME_TAX: "Income tax",
+  TDS: "TDS / TRACES",
+  ROC: "ROC / MCA",
+  OTHER: "Other",
+};
+
+/* ───────── Client documents / KYC ───────── */
+export const CLIENT_DOC_CATEGORIES: Record<string, string> = {
+  ENGAGEMENT_LETTER: "Engagement letter",
+  KYC_PAN: "KYC – PAN",
+  KYC_AADHAAR: "KYC – Aadhaar",
+  KYC_ADDRESS: "KYC – Address proof",
+  KYC_OTHER: "KYC – Other",
+  OTHER: "Other document",
+};

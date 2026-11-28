@@ -41,13 +41,13 @@ async function main() {
     },
   });
 
-  const hash = await bcrypt.hash("demo1234", 10);
-  const mk = (name: string, email: string, role: string, designation: string) =>
-    db.user.create({ data: { orgId: org.id, name, email, role, designation, passwordHash: hash } });
+  // Demo only: each demo user's password is their own email address.
+  const mk = async (name: string, email: string, role: string, designation: string) =>
+    db.user.create({ data: { orgId: org.id, name, email, role, designation, passwordHash: await bcrypt.hash(email, 10) } });
 
-  const partner = await mk("Rohit Sharma", "partner@demo.in", "PARTNER", "Managing Partner");
+  const partner = await mk("Rohit Sharma", "rohit@demo.in", "MANAGER", "Managing Partner");
   const manager = await mk("Neha Kulkarni", "manager@demo.in", "MANAGER", "Audit Manager");
-  const priya = await mk("Priya Deshmukh", "priya@demo.in", "STAFF", "Article Assistant");
+  const priya = await mk("Priya Deshmukh", "staff@demo.in", "STAFF", "Article Assistant");
   const aman = await mk("Aman Joshi", "aman@demo.in", "STAFF", "Semi-qualified Assistant");
   const kiran = await mk("Kiran Patil", "kiran@demo.in", "STAFF", "Accounts Executive");
   const team = [partner, manager, priya, aman, kiran];
@@ -246,7 +246,7 @@ async function main() {
     paid = 0,
   ) {
     const interState = (client.stateCode ?? org.stateCode) !== org.stateCode;
-    const inputs = lines.map((l) => ({ qty: l.qty, rate: l.rate ?? l.item.rate, discountPct: l.discountPct ?? 0, gstRate: l.item.gstRate }));
+    const inputs = lines.map((l) => ({ qty: l.qty, rate: l.rate ?? Number(l.item.rate), discountPct: l.discountPct ?? 0, gstRate: l.item.gstRate }));
     const t = computeTotals(inputs, interState);
     const inv = await db.invoice.create({
       data: {

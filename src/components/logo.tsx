@@ -11,13 +11,15 @@ export function LogoMark({ size = 28 }: { size?: number }) {
   );
 }
 
-export function Logo() {
+export function Logo({ onDark = false }: { onDark?: boolean }) {
   return (
     <div className="flex items-center gap-2.5">
-      <LogoMark />
+      <LogoMark size={32} />
       <div className="leading-tight">
-        <div className="text-sm font-bold tracking-tight text-ink">{APP_NAME}</div>
-        <div className="text-[10px] font-medium uppercase tracking-wider text-muted">{APP_TAGLINE}</div>
+        <div className={onDark ? "font-display text-[16px] font-bold tracking-tight text-white" : "font-display text-[16px] font-bold tracking-tight text-ink"}>{APP_NAME}</div>
+        <div className={onDark ? "text-[12px] font-semibold uppercase tracking-wider text-acid-400" : "text-[12px] font-semibold uppercase tracking-wider text-muted"}>
+          {APP_TAGLINE}
+        </div>
       </div>
     </div>
   );

@@ -5,6 +5,10 @@ import { db } from "@/lib/db";
 import { assertManager, canManage, requireUser } from "@/lib/auth";
 import { AVAILABILITY_LABEL, AVAILABILITY_NEEDS_APPROVAL } from "@/lib/constants";
 import { formatDate, toDateOnly } from "@/lib/dates";
+import { audit } from "@/lib/audit";
+import { leaveUsed } from "@/lib/availability";
+import { workingDaysIn } from "@/lib/calendar";
+import { managerIds, notify } from "@/lib/notify";
 import type { FormState } from "@/components/form-bits";
 
 function str(data: FormData, key: string) {
@@ -38,6 +42,25 @@ export async function markAvailability(_: FormState, data: FormData): Promise<Fo
     userId = member.id;
   }
 
+  // Peak-season blackout: staff can't take leave in these windows (managers can still record it).
+  if (type === "LEAVE" && !canManage(user)) {
+    const blocked = await db.leaveBlackout.findFirst({ where: { orgId: user.orgId, startDate: { lte: endDate }, endDate: { gte: startDate } } });
+    if (blocked)
+      return {
+        error: `Leave is blocked ${formatDate(blocked.startDate)} – ${formatDate(blocked.endDate)} (${blocked.reason}). Speak to a manager if it's urgent.`,
+      };
+  }
+
+  // Annual leave quota (calendar year). Staff can't go over it; managers can record extra leave.
+  if (type === "LEAVE" && !canManage(user)) {
+    const year = startDate.getUTCFullYear();
+    const { used, holidays, from, to } = await leaveUsed(user.orgId, userId, year);
+    const requested = workingDaysIn({ startDate, endDate, halfDay }, from, to, holidays);
+    const quota = user.org.annualLeaveDays;
+    if (used + requested > quota)
+      return { error: `This needs ${requested} day(s) of leave but only ${Math.max(0, quota - used)} of your ${quota} days for ${year} are left. Speak to a manager.` };
+  }
+
   const overlap = await db.availabilityEntry.findFirst({
     where: { userId, status: { not: "REJECTED" }, startDate: { lte: endDate }, endDate: { gte: startDate } },
   });
@@ -63,6 +86,14 @@ export async function markAvailability(_: FormState, data: FormData): Promise<Fo
       approverId: needsApproval ? null : AVAILABILITY_NEEDS_APPROVAL.has(type) ? user.id : null,
     },
   });
+  if (needsApproval) {
+    await notify(user, await managerIds(user.orgId), {
+      kind: "leave.requested",
+      title: `Leave request from ${user.name}`,
+      body: `${formatDate(startDate)}${endDate.getTime() !== startDate.getTime() ? ` – ${formatDate(endDate)}` : ""}${halfDay ? " (half day)" : ""}`,
+      href: "/availability",
+    });
+  }
   refresh();
   return { ok: true };
 }
@@ -73,6 +104,13 @@ export async function decideEntry(entryId: string, decision: "APPROVED" | "REJEC
   const entry = await db.availabilityEntry.findFirst({ where: { id: entryId, orgId: user.orgId, status: "PENDING" } });
   if (!entry) return;
   await db.availabilityEntry.update({ where: { id: entry.id }, data: { status: decision, approverId: user.id } });
+  await notify(user, [entry.userId], {
+    kind: "leave.decided",
+    title: `Your leave was ${decision === "APPROVED" ? "approved" : "rejected"}`,
+    body: `${formatDate(entry.startDate)}${entry.endDate.getTime() !== entry.startDate.getTime() ? ` – ${formatDate(entry.endDate)}` : ""} · by ${user.name}`,
+    href: "/availability",
+  });
+  await audit(user, decision === "APPROVED" ? "leave.approved" : "leave.rejected", "AvailabilityEntry", entry.id, `${decision === "APPROVED" ? "Approved" : "Rejected"} leave ${formatDate(entry.startDate)} – ${formatDate(entry.endDate)}`);
   refresh();
 }
 
@@ -100,5 +138,28 @@ export async function deleteHoliday(holidayId: string) {
   const user = await requireUser();
   assertManager(user);
   await db.holiday.deleteMany({ where: { id: holidayId, orgId: user.orgId } });
+  refresh();
+}
+
+export async function addBlackout(_: FormState, data: FormData): Promise<FormState> {
+  const user = await requireUser();
+  assertManager(user);
+  const from = str(data, "startDate");
+  const to = str(data, "endDate") || from;
+  const reason = str(data, "reason");
+  if (!from || !reason) return { error: "Enter the dates and a reason (e.g. GSTR-3B week)." };
+  const startDate = toDateOnly(from);
+  const endDate = toDateOnly(to);
+  if (endDate < startDate) return { error: "The end date is before the start date." };
+  await db.leaveBlackout.create({ data: { orgId: user.orgId, startDate, endDate, reason } });
+  await audit(user, "blackout.added", "LeaveBlackout", null, `Leave blocked ${from} – ${to}: ${reason}`);
+  refresh();
+  return { ok: true };
+}
+
+export async function deleteBlackout(blackoutId: string) {
+  const user = await requireUser();
+  assertManager(user);
+  await db.leaveBlackout.deleteMany({ where: { id: blackoutId, orgId: user.orgId } });
   refresh();
 }

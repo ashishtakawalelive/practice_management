@@ -6,6 +6,8 @@ import { formatDate, todayIST } from "@/lib/dates";
 import { formatINR } from "@/lib/gst";
 import { Card, EmptyState, PageHeader, Stat, Table, Td, Th, buttonClass, cn } from "@/components/ui";
 import { InvoiceStatusBadge } from "./status";
+import { SubmitButton } from "@/components/form-bits";
+import { createRetainerInvoices } from "./actions";
 
 const FILTERS: Record<string, { label: string; where: object }> = {
   all: { label: "All", where: {} },
@@ -31,6 +33,8 @@ export async function DocList({
   activeType,
   filter,
   q,
+  retainerMonth,
+  retainersCreated,
 }: {
   orgId: string;
   basePath: string;
@@ -38,6 +42,9 @@ export async function DocList({
   activeType: string;
   filter?: string;
   q?: string;
+  /** "YYYY-MM": shows the "Create retainer invoices" button (managers only). */
+  retainerMonth?: string;
+  retainersCreated?: string;
 }) {
   const isQuote = activeType === "QUOTATION";
   const filters = isQuote ? QUOTE_FILTERS : FILTERS;
@@ -79,14 +86,28 @@ export async function DocList({
         title={isQuote ? "Quotations" : "Invoices"}
         subtitle={isQuote ? "Estimates and quotations for clients. Convert accepted quotes into invoices in one click." : "GST tax invoices, proforma invoices and credit notes."}
         actions={
-          <Link href={`/invoices/new?type=${activeType}`} className={buttonClass("primary")}>
-            <Plus className="h-4 w-4" /> New {DOC_TYPE_LABEL[activeType].toLowerCase()}
-          </Link>
+          <>
+            {retainerMonth && activeType === "INVOICE" && (
+              <form action={createRetainerInvoices.bind(null, retainerMonth)}>
+                <SubmitButton variant="secondary" pendingText="Creating…">
+                  Create retainer invoices ({new Intl.DateTimeFormat("en-IN", { month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${retainerMonth}-01T00:00:00Z`))})
+                </SubmitButton>
+              </form>
+            )}
+            <Link href={`/invoices/new?type=${activeType}`} className={buttonClass("primary")}>
+              <Plus className="h-4 w-4" /> New {DOC_TYPE_LABEL[activeType].toLowerCase()}
+            </Link>
+          </>
         }
       />
+      {retainersCreated && (
+        <p className="mb-4 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
+          {retainersCreated === "0" ? "No new retainer invoices — every retainer client is already billed for this month." : `Created ${retainersCreated} retainer draft invoice(s). Review and finalise them below.`}
+        </p>
+      )}
 
       {activeType === "INVOICE" && (
-        <div className="mb-5 grid grid-cols-2 gap-3 md:grid-cols-4">
+        <div className="stagger focus-group mb-6 grid grid-cols-2 gap-4 md:grid-cols-4">
           <Stat label="Billed this FY" value={formatINR(thisFy.reduce((s, i) => s + i.total, 0))} hint={`${thisFy.length} invoices`} />
           <Stat label="Received this FY" value={formatINR(thisFy.reduce((s, i) => s + i.amountPaid, 0))} />
           <Stat label="Outstanding" value={formatINR(outstanding)} tone={outstanding > 0 ? "amber" : undefined} href={href({ filter: "unpaid" })} />

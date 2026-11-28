@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ActionForm, SubmitButton } from "@/components/form-bits";
 import { Field } from "@/components/ui";
-import { login } from "../actions";
+import { login, signupOpen } from "../actions";
 
 export const metadata = { title: "Sign in" };
 
@@ -23,15 +23,14 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           Sign in
         </SubmitButton>
       </ActionForm>
-      <p className="mt-6 text-sm text-muted">
-        New firm?{" "}
-        <Link href="/signup" className="font-medium text-brand-700 hover:underline">
-          Create a workspace
-        </Link>
-      </p>
-      <div className="mt-8 rounded-md border border-dashed border-line bg-white px-3 py-2.5 text-xs text-muted">
-        Demo workspace: see <code className="font-mono">README.md</code> for the sample logins.
-      </div>
+      {(await signupOpen()) && (
+        <p className="mt-6 text-sm text-muted">
+          New firm?{" "}
+          <Link href="/signup" className="font-medium text-brand-700 hover:underline">
+            Create a workspace
+          </Link>
+        </p>
+      )}
     </>
   );
 }

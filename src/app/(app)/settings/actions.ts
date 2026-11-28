@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { assertManager, requireUser } from "@/lib/auth";
 import { stateName } from "@/lib/constants";
 import { isValidGstinFormat } from "@/lib/gst";
+import { audit } from "@/lib/audit";
 import type { FormState } from "@/components/form-bits";
 
 function str(data: FormData, key: string) {
@@ -48,8 +49,10 @@ export async function updateOrg(_: FormState, data: FormData): Promise<FormState
       proformaPrefix: prefix("proformaPrefix", "PI"),
       creditPrefix: prefix("creditPrefix", "CN"),
       invoiceTerms: str(data, "invoiceTerms") || null,
+      annualLeaveDays: Math.min(60, Math.max(0, parseInt(str(data, "annualLeaveDays"), 10) || 0)),
     },
   });
+  await audit(user, "settings.updated", "Organization", user.orgId, "Updated firm settings");
   revalidatePath("/", "layout");
   return { ok: true };
 }

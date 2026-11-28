@@ -134,7 +134,7 @@ export default async function ReportsPage({ params }: { params: Promise<{ key: s
                 <div title={`${w.created} created`} className="w-5 rounded-t bg-amber-400" style={{ height: `${(w.created / maxWeek) * 100}%` }} />
                 <div title={`${w.resolved} resolved`} className="w-5 rounded-t bg-emerald-500" style={{ height: `${(w.resolved / maxWeek) * 100}%` }} />
               </div>
-              <span className="text-[10px] text-muted">wk of {w.label}</span>
+              <span className="text-[11.5px] text-muted">wk of {w.label}</span>
             </div>
           ))}
         </div>
@@ -190,16 +190,16 @@ function Burndown({ points, total, days, start }: { points: { day: Date; remaini
       {points.map((p, i) => (
         <circle key={i} cx={x(i)} cy={y(p.remaining)} r={3} className="fill-brand-600" />
       ))}
-      <text x={pad - 6} y={y(total) + 4} textAnchor="end" className="fill-slate-500 text-[10px]">
+      <text x={pad - 6} y={y(total) + 4} textAnchor="end" className="fill-slate-500 text-[11.5px]">
         {total}
       </text>
-      <text x={pad - 6} y={H - pad + 4} textAnchor="end" className="fill-slate-500 text-[10px]">
+      <text x={pad - 6} y={H - pad + 4} textAnchor="end" className="fill-slate-500 text-[11.5px]">
         0
       </text>
-      <text x={x(0)} y={H - 8} className="fill-slate-500 text-[10px]">
+      <text x={x(0)} y={H - 8} className="fill-slate-500 text-[11.5px]">
         {formatDateShort(start)}
       </text>
-      <text x={x(days - 1)} y={H - 8} textAnchor="end" className="fill-slate-500 text-[10px]">
+      <text x={x(days - 1)} y={H - 8} textAnchor="end" className="fill-slate-500 text-[11.5px]">
         {formatDateShort(addDays(start, days - 1))}
       </text>
     </svg>

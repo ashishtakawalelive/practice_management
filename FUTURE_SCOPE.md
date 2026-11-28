@@ -56,12 +56,12 @@ Status markers: ✅ built · 🟡 partly built · ⬜ not built.
 
 | # | Limit | Fix | Priority |
 |---|---|---|---|
-| 1 | No indexes on `orgId` and foreign keys (Postgres doesn't auto-index FKs) → full table scans as data grows | One migration adding indexes | **High, do first** |
+| 1 | ~~No indexes on `orgId` and foreign keys~~ | ✅ Added (migration `prisma/migrations-sql/002_compliance_engine.sql`) | Done |
 | 2 | Supabase free plan: pauses after ~7 days idle, 500 MB, shared CPU, no restorable backups | Supabase Pro before real customers | High |
 | 3 | Vercel Hobby is non-commercial only | Vercel Pro before charging firms | High |
-| 4 | Money stored as floating point | Switch to `Decimal` (numeric) columns | High (before real billing) |
+| 4 | ~~Money stored as floating point~~ | ✅ NUMERIC(14,2) since migration 003 | Done |
 | 5 | No caching; every change revalidates the whole app | Per-page / per-firm cache tags | Medium |
-| 6 | No background jobs, file storage or email/WhatsApp sending | Vercel Cron or Supabase Edge Functions; Supabase Storage; email/WhatsApp provider | Needed for MVP items below |
+| 6 | Background jobs ✅ (Vercel Cron, daily task generation). File storage: small files in Postgres for now. No email/WhatsApp API sending (click-to-send links instead) | Supabase Storage when files grow; email/WhatsApp provider for automatic sending | Medium |
 | 7 | Prisma 6 (7 is a major upgrade) | Upgrade when convenient | Low |
 
 **Rough capacity as built:** tens of firms / a few hundred users comfortably once indexes exist. Next steps beyond that: Supabase compute upgrade → caching → read replicas.
@@ -93,67 +93,88 @@ Client ──< ClientCompliance >── ComplianceType (GSTR-1, GSTR-3B, TDS, IT
 
 ## 4. Roadmap
 
-### MVP (build these first)
+_Updated 15 Nov 2026 after the compliance build._
 
-| Feature | What it means | Status | Notes / what's missing |
+### MVP
+
+| Feature | What it means | Status | Notes |
 |---|---|---|---|
-| **Client master** | PAN, GSTIN, TAN, CIN, entity type (individual, firm, company, LLP…), and which compliances apply. Everything else depends on this. | 🟡 | Has PAN, GSTIN, CIN, entity type, manager, contacts. **Missing:** TAN, applicable-compliances selection, DSC/UDIN links. |
-| **Compliance engine (recurring tasks)** | Auto-create tasks per client and period from applicable compliances: GSTR-1, GSTR-3B, TDS payment & returns, advance tax, ITR, tax audit, ROC (AOC-4, MGT-7). Due dates as **editable config**, not hardcoded — deadlines get extended constantly. | ⬜ | Needs ComplianceType, ClientCompliance, DueDateRule, ComplianceTask tables + a scheduled job to generate periods. |
-| **Filing status dashboard** | Client × compliance grid with status (not started, docs pending, in progress, under review, filed). Overdue in red. Filter by compliance, period, staff. The screen CAs open every morning. | ⬜ | Becomes the new home screen. Current dashboard shows issues/leave/invoices only. |
-| **Pending documents tracker** | What's still waiting on the client (bank statements, sales data, Form 16), with one-click WhatsApp/email reminders. Most delays come from missing client documents. | ⬜ | Needs DocumentRequest table, reminder log, WhatsApp/email provider. |
-| **Assignment & review workflow** | Maker-checker: article/junior prepares, senior reviews, partner approves. Every task has an owner and a reviewer. | 🟡 | Issues have assignee + reporter and an "In Review" status. **Missing:** reviewer/approver fields, approve/send-back actions, enforcement that only the reviewer can mark done. |
-| **Filing proof upload** | Attach acknowledgement / ARN to each filed task so "filed" means proven. | ⬜ | Needs Supabase Storage + attachment table; block "Filed" status without proof. |
-| **Billing linked to work** | Fee per service per client; GST invoices generated from completed tasks or recurring retainers; outstanding tracking and reminders. | 🟡 | **Built:** GST invoices, quotations, proforma, credit notes, payments, outstanding/overdue, item rate card, UPI QR, print/PDF. **Missing:** per-client fee schedule, invoice-from-completed-tasks, recurring retainers, reminder sending. |
+| **Client master** | PAN, GSTIN, TAN, CIN, entity type, applicable compliances. | ✅ | TAN, retainer fee and an "Applicable compliances" table (preparer, reviewer, fee per compliance) on each client page. |
+| **Compliance engine (recurring tasks)** | Auto-create tasks per client and period; due dates as editable config. | ✅ | 10 default compliances (GSTR-1, GSTR-3B, GSTR-9, TDS payment, TDS return, advance tax, ITR, tax audit, AOC-4, MGT-7), editable under **Compliance setup**: due day, months after period, fee, default document checklist. **Deadline extensions** per period move existing tasks automatically. Tasks generate from a button or a **daily Vercel Cron** job (needs `CRON_SECRET`). |
+| **Filing status dashboard** | Client × compliance grid, overdue in red, filters. | ✅ | New home screen (`/compliance`). Filters: compliance, staff / "my tasks", status, include older overdue. Month navigation, summary stats, DSC expiry alert. |
+| **Pending documents tracker** | What's waiting on clients, with one-click reminders. | ✅ | `/documents` grouped by client; per-task document checklists; **WhatsApp** (wa.me) and **email** reminders pre-filled with the pending list; reminder count/date logged. Opens WhatsApp / mail app — no paid API needed. |
+| **Assignment & review workflow** | Maker-checker: preparer → reviewer → filed. | ✅ | Not started → Docs pending → In progress → **Submit for review** → reviewer **Approve & mark filed** or **Send back** with a note. The preparer can't approve their own work. Managers can reopen. |
+| **Filing proof upload** | ARN / acknowledgement on every filed task. | ✅ | A task can't be marked filed without an ARN or an uploaded acknowledgement (PDF/image, 4 MB, stored in Postgres; move to Supabase Storage as volume grows). |
+| **Billing linked to work** | Fees per service per client; invoices from completed tasks or retainers; reminders. | ✅ | Fee per client compliance (falls back to default). **"Create invoice"** on the client page bills all filed, unbilled tasks as one draft GST invoice. **"Create retainer invoices"** makes monthly drafts for retainer clients. WhatsApp/email **payment reminders** on unpaid invoices. Cancelling an invoice frees its tasks for re-billing. |
 
 ### Phase 2
 
-| Feature | What it means | Status | Notes |
-|---|---|---|---|
-| **Attendance & leave** | Leave requests, absence/OOO/WFH, peak-season leave blocking. | 🟡 | **Built:** leave/absent/OOO/WFH, half days, approvals, holidays, team calendar, monthly summary + CSV. Check-in/out deliberately left out (firm wants Teams-style marking). **Missing:** peak-season leave blocking (e.g. block leave 15th–20th and around ITR/audit deadlines), leave balances/policies. |
-| **Timesheets on tasks** | Hours logged against client tasks, not free-floating. | 🟡 | Work logs exist on issues (billable flag). Move/extend to ComplianceTask so time rolls up per client. |
-| **Client profitability** | Fees billed vs hours spent per client. Can justify the price on its own. | ⬜ | Needs cost rate per staff member + report joining work logs and invoices per client. Data is mostly already captured. |
-| **Staff workload view** | Who's overloaded before the 20th and who's free. | 🟡 | Per-project workload report exists. **Missing:** firm-wide view by due-date window, combined with availability. |
-| **DSC expiry tracker** | Alerts before clients' digital signature certificates expire. | ⬜ | DSC table (holder, client, expiry) + daily alert job. |
-| **UDIN tracking** | Record UDIN against every certificate or audit report signed. | ⬜ | UDIN field/table linked to task, client and signing partner. |
+| Feature | Status | Notes |
+|---|---|---|
+| **Attendance & leave** | ✅ | Leave/absent/OOO/WFH, approvals, holidays, calendar, monthly CSV, plus **peak-season leave blackouts** (staff can't request leave in blocked windows; shown on the calendar). Leave balances/policies not built. |
+| **Timesheets on tasks** | ✅ | Time logged on compliance tasks (and project issues) with billable flag. |
+| **Client profitability** | ✅ | `/reports/profitability`: billed (ex-GST, net of credit notes) vs hours × cost per hour, per client, per FY. Cost per hour is set per member on the Team page. |
+| **Staff workload view** | ✅ | `/reports/workload`: overdue, due in 7 / 8–14 days, review queue, open issues, days away in the next 14 days, load bar. |
+| **DSC expiry tracker** | ✅ | `/dsc` with expired / ≤30-day highlighting, client link, custody; alert banner on Filing status; shown on client page. |
+| **UDIN tracking** | ✅ | `/udin` register plus quick entry on each task. |
 
 ### Later, carefully
 
-| Feature | What it means | Status | Notes |
-|---|---|---|---|
-| **Client portal credentials vault** | Firms keep GST / income-tax portal logins in Excel today. | ⬜ | Big security liability. Only with field-level encryption (e.g. Supabase Vault / KMS), strict per-role access, reveal-on-demand and a full access log. |
-| **Roles, permissions, audit log** | Partners, managers, articles and admins see different things. | 🟡 | **Built:** Partner / Manager / Staff with some restrictions (settings, team, approvals). **Missing:** billing restricted from staff, an Accounts role, staff limited to assigned clients/projects, invite-only sign-up, firm-wide audit log (only issue history exists). |
-| **Client portal** | Clients log in to see task status, upload documents, pay invoices. | ⬜ | Pairs with the pending-documents tracker. |
-| **E-invoicing / e-way bills** | IRN + QR via a GSP. | ⬜ | Start with JSON export for manual upload to the free IRP portal; add GSP API later. |
-| **Payroll** | Salary structure, PF/ESI/PT/TDS, payslips. | ⬜ | Consider integrating a payroll provider instead of building. |
+| Feature | Status | Notes |
+|---|---|---|
+| **Roles, permissions, audit log** | ✅ / 🟡 | Manager + Staff roles; firm-wide **audit log** (`/audit`) of filings, approvals, invoices, payments, team, settings, leave, DSC, UDIN. **Invite-only sign-up** (set `ALLOW_SIGNUP=true` to open it). Not built: staff limited to assigned clients, hiding billing from staff. |
+| **Client portal credentials vault** | ⬜ | Deliberately not built: needs field-level encryption with a managed key, per-client grants, reveal-on-demand and access logging. |
+| **Client portal** | ⬜ | Clients log in to see status / upload documents. |
+| **WhatsApp / email API sending** | ⬜ | Today reminders open WhatsApp or the mail app pre-filled. Automatic sending needs a provider (WhatsApp Business API, SES/Resend). |
+| **E-invoicing / e-way bills** | ⬜ | Needs a GSP; start with IRP JSON export. |
+| **Payroll** | ⬜ | Integrate a payroll provider. |
+| **Decimal money columns** | ✅ | All money is NUMERIC(14,2) in Postgres (migration 003); totals verified unchanged after conversion. |
+| **Caching, Prisma 7 upgrade** | ⬜ | Not needed at current scale. |
+
+**Database indexes** (limit #1): ✅ added on `orgId` and every foreign key used in queries.
+
+---
+
+### Added 28 Nov 2026
+
+| Feature | Status | Notes |
+|---|---|---|
+| **Exact money storage** | ✅ | NUMERIC(14,2) for every amount, rate, fee and tax. |
+| **In-app notifications** | ✅ | Bell + `/notifications`: task assigned, review needed, sent back, filed, leave requested/decided, issue assigned, comments, notice assigned. Email digest not built (needs a provider). |
+| **Notices tracker** | ✅ | `/notices`: GST / income-tax / TDS / ROC notices, reply due, hearing, demand, status, files (notice, reply, order), history; shown on the client page and the due-date calendar. |
+| **Client import** | ✅ | `/clients/import`: CSV from Excel/Tally with a template; duplicates (name/PAN/GSTIN) and invalid rows skipped and listed. Direct .xlsx upload not built. |
+| **Due-date calendar** | ✅ | `/compliance/calendar`: month view of filings and notice dates, "My deadlines" filter. |
+| **Leave balances** | ✅ | Yearly quota in Firm settings; balance on Availability; staff blocked beyond quota. Carry-forward / leave types not built. |
+| **Client documents & KYC** | ✅ | Engagement letter and KYC files per client with expiry flags. |
+| **Task checklists** | ✅ | Default steps per compliance (editable in Setup); tick-off with who/when; review blocked until complete. |
+| **Mobile layout** | ✅ | Top bar wraps for phones; no horizontal scrolling at 375px. |
 
 ---
 
 ## 5. Roles — proposed (to be confirmed)
 
-| Area | Partner | Manager | Accounts | Staff / Article |
-|---|---|---|---|---|
-| Compliance grid, own tasks | All clients | All clients | — | Assigned clients only |
-| Review / approve tasks | ✅ approve | ✅ review | — | ❌ |
-| Billing (invoices, payments) | ✅ | 👁 view | ✅ | ❌ |
-| Clients, items | ✅ | ✅ | ✅ | 👁 assigned |
-| Team, roles | ✅ | ✅ (not partners) | ❌ | ❌ |
-| Leave approvals | ✅ | ✅ | ❌ | ❌ |
-| Firm settings | ✅ | ❌ | ❌ | ❌ |
-| Credentials vault (later) | ✅ | per-client grant | ❌ | per-client grant |
+Decided (2026-11-14): two roles — **Manager** (org admin; a firm can have several) and **Staff**. Each member has a
+free-text **job designation** (e.g. Managing Partner, Audit Manager, Article Assistant) set by a manager. Possible later refinements:
+
+| Area | Manager | Staff |
+|---|---|---|
+| Compliance grid, tasks | All clients | All today → assigned clients only (later) |
+| Review / approve tasks | ✅ | ❌ |
+| Billing (invoices, payments) | ✅ | ✅ today → hide from staff (later, optional) |
+| Clients, items | ✅ | ✅ |
+| Team, roles, designations | ✅ | ❌ |
+| Leave approvals | ✅ | ❌ |
+| Firm settings, project settings | ✅ | ❌ |
+| Credentials vault (later) | ✅ | per-client grant |
 
 Sign-up: invite-only while testing with known firms.
 
 ---
 
-## 6. Suggested order of work
+## 6. Suggested order of work (remaining)
 
-1. Database indexes; Decimal money columns.
-2. Client master additions (TAN, applicable compliances).
-3. Compliance engine + editable due-date config + scheduled generation.
-4. Filing status grid as the home screen.
-5. Maker-checker review flow + filing proof upload (Supabase Storage).
-6. Pending documents tracker + WhatsApp/email reminders.
-7. Billing from completed tasks, per-client fees, recurring retainers.
-8. Roles tightening (billing access, Accounts role, assigned-clients scope, invite-only).
-9. Phase 2: profitability, workload view, DSC tracker, UDIN, peak-season leave blocking.
-10. Upgrade to Supabase Pro + Vercel Pro before onboarding paying firms.
+2. Supabase Pro + Vercel Pro before onboarding paying firms.
+3. Staff scope (assigned clients only) and optional billing restriction for staff.
+4. WhatsApp Business / email API for automatic reminders.
+5. Client portal (status + document upload), then the credentials vault with proper encryption.
+6. Leave balances and policies; e-invoicing JSON export.

@@ -32,14 +32,10 @@ export const requireUser = cache(async () => {
 export type CurrentUser = Awaited<ReturnType<typeof requireUser>>;
 
 export function canManage(user: { role: string }) {
-  return user.role === "PARTNER" || user.role === "MANAGER";
+  return user.role === "MANAGER";
 }
 
-export function isPartner(user: { role: string }) {
-  return user.role === "PARTNER";
-}
-
-/** Throws unless the user is a Partner or Manager. Use inside server actions. */
+/** Throws unless the user is a Manager. Use inside server actions. */
 export function assertManager(user: { role: string }) {
-  if (!canManage(user)) throw new Error("Only partners and managers can do this.");
+  if (!canManage(user)) throw new Error("Only managers can do this.");
 }

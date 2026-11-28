@@ -20,7 +20,7 @@ export default async function ProjectSettingsPage({ params }: { params: Promise<
   ]);
   const countFor = (id: string) => counts.find((c) => c.statusId === id)?._count ?? 0;
 
-  if (!manager) return <p className="text-sm text-muted">Only partners and managers can change project settings.</p>;
+  if (!manager) return <p className="text-sm text-muted">Only managers can change project settings.</p>;
 
   return (
     <div className="grid gap-5 lg:grid-cols-2">

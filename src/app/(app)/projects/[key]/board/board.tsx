@@ -91,11 +91,11 @@ export function Board({
             )}
           >
             <div className="flex items-center justify-between px-3 pt-3 pb-2">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-600">
+              <span className="text-[12px] font-semibold uppercase tracking-wider text-slate-600">
                 {col.name} <span className="ml-1 font-normal text-muted">{list.length}</span>
               </span>
               {col.wipLimit != null && (
-                <span className={clsx("text-[10px] font-medium", overLimit ? "text-red-700" : "text-muted")}>Max {col.wipLimit}</span>
+                <span className={clsx("text-[11.5px] font-medium", overLimit ? "text-red-700" : "text-muted")}>Max {col.wipLimit}</span>
               )}
             </div>
             <div className="flex min-h-24 flex-1 flex-col gap-2 px-2 pb-2">
@@ -148,12 +148,12 @@ function Card({ issue, dragging, onDragStart, onDragEnd }: { issue: BoardIssue; 
         dragging && "opacity-40",
       )}
     >
-      {issue.epic && <span className="mb-1.5 inline-block max-w-full truncate rounded bg-violet-50 px-1.5 py-0.5 text-[10px] font-medium text-violet-700">{issue.epic}</span>}
+      {issue.epic && <span className="mb-1.5 inline-block max-w-full truncate rounded bg-violet-50 px-1.5 py-0.5 text-[11.5px] font-medium text-violet-700">{issue.epic}</span>}
       <p className="text-sm leading-snug text-ink">{issue.title}</p>
       {issue.labels.length > 0 && (
         <div className="mt-1.5 flex flex-wrap gap-1">
           {issue.labels.map((l) => (
-            <span key={l} className="rounded bg-slate-100 px-1.5 text-[10px] text-slate-600">
+            <span key={l} className="rounded bg-slate-100 px-1.5 text-[11.5px] text-slate-600">
               {l}
             </span>
           ))}
@@ -161,27 +161,27 @@ function Card({ issue, dragging, onDragStart, onDragEnd }: { issue: BoardIssue; 
       )}
       <div className="mt-2 flex items-center gap-2">
         <TypeIcon type={issue.type} size={14} />
-        <span className="font-mono text-[11px] text-muted">{issue.key}</span>
+        <span className="font-mono text-[12px] text-muted">{issue.key}</span>
         <PriorityIcon priority={issue.priority} />
         {issue.dueDate && (
-          <span className={clsx("inline-flex items-center gap-0.5 text-[11px]", issue.overdue ? "font-medium text-red-600" : "text-muted")}>
+          <span className={clsx("inline-flex items-center gap-0.5 text-[12px]", issue.overdue ? "font-medium text-red-600" : "text-muted")}>
             <CalendarClock className="h-3 w-3" />
             {issue.dueDate}
           </span>
         )}
         {issue.comments > 0 && (
-          <span className="inline-flex items-center gap-0.5 text-[11px] text-muted">
+          <span className="inline-flex items-center gap-0.5 text-[12px] text-muted">
             <MessageSquare className="h-3 w-3" />
             {issue.comments}
           </span>
         )}
         {issue.subTasks.total > 0 && (
-          <span className="text-[11px] text-muted">
+          <span className="text-[12px] text-muted">
             {issue.subTasks.done}/{issue.subTasks.total}
           </span>
         )}
         <span className="ml-auto flex items-center gap-1.5">
-          {issue.storyPoints != null && <span className="rounded-full bg-slate-100 px-1.5 text-[10px] font-medium text-slate-600">{issue.storyPoints}</span>}
+          {issue.storyPoints != null && <span className="rounded-full bg-slate-100 px-1.5 text-[11.5px] font-medium text-slate-600">{issue.storyPoints}</span>}
           <span className="relative">
             <Avatar name={issue.assignee?.name} size={22} title={issue.assignee ? issue.assignee.name + (issue.assigneeAway ? ` — ${issue.assigneeAway} today` : "") : "Unassigned"} />
             {issue.assigneeAway && <span className="absolute -right-0.5 -bottom-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-amber-500" />}

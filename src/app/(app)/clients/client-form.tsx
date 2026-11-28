@@ -6,6 +6,9 @@ type ClientLike = {
   name?: string;
   entityType?: string;
   pan?: string | null;
+  tan?: string | null;
+  retainerFee?: number | null;
+  retainerDescription?: string | null;
   gstin?: string | null;
   cin?: string | null;
   contactPerson?: string | null;
@@ -52,7 +55,10 @@ export function ClientFields({ client = {}, users, submitLabel }: { client?: Cli
         <Field label="GSTIN" hint="State is filled from the GSTIN if left blank">
           <input name="gstin" defaultValue={client.gstin ?? ""} maxLength={15} placeholder="27ABCDE1234F1Z5" className="field font-mono uppercase" />
         </Field>
-        <Field label="CIN / LLPIN" className="col-span-2">
+        <Field label="TAN">
+          <input name="tan" defaultValue={client.tan ?? ""} maxLength={10} placeholder="PNEA12345B" className="field font-mono uppercase" />
+        </Field>
+        <Field label="CIN / LLPIN">
           <input name="cin" defaultValue={client.cin ?? ""} className="field font-mono uppercase" />
         </Field>
         <Field label="Contact person">
@@ -84,6 +90,14 @@ export function ClientFields({ client = {}, users, submitLabel }: { client?: Cli
         </Field>
         <Field label="PIN code">
           <input name="pincode" defaultValue={client.pincode ?? ""} className="field" />
+        </Field>
+      </div>
+      <div className="grid grid-cols-3 gap-3">
+        <Field label="Monthly retainer (₹)" hint="Optional">
+          <input name="retainerFee" type="number" min={0} step="0.01" defaultValue={client.retainerFee ?? ""} className="field" />
+        </Field>
+        <Field label="Retainer description" className="col-span-2">
+          <input name="retainerDescription" defaultValue={client.retainerDescription ?? ""} placeholder="Monthly retainer — accounting & compliance" className="field" />
         </Field>
       </div>
       <Field label="Notes">

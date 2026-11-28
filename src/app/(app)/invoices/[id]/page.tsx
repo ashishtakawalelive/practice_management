@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Pencil, Copy, FileMinus, FileCheck2 } from "lucide-react";
+import { Pencil, Copy, FileMinus, FileCheck2, MessageCircle, Mail } from "lucide-react";
+import { mailtoLink, whatsappLink } from "@/lib/compliance";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { DOC_TYPE_LABEL, PAYMENT_MODES } from "@/lib/constants";
@@ -31,6 +32,13 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
   const balance = round2(invoice.total - invoice.amountPaid);
   const editable = invoice.amountPaid === 0 && invoice.status !== "CANCELLED";
   const back = invoice.docType === "QUOTATION" ? "/quotations" : "/invoices";
+  const overdueBy = invoice.dueDate ? Math.floor((todayIST().getTime() - invoice.dueDate.getTime()) / 86400000) : 0;
+  const reminderText =
+    `Dear ${invoice.client.contactPerson || invoice.client.name},\n\n` +
+    `This is a gentle reminder that invoice ${invoice.number} dated ${formatDate(invoice.issueDate)} has a balance of ${formatINR(balance)}` +
+    `${overdueBy > 0 ? `, overdue by ${overdueBy} days` : invoice.dueDate ? `, due on ${formatDate(invoice.dueDate)}` : ""}.\n` +
+    `${user.org.upiId ? `You can pay by UPI to ${user.org.upiId}` : ""}${user.org.bankAccountNo ? `${user.org.upiId ? " or " : "You can pay "}by bank transfer to A/c ${user.org.bankAccountNo}, IFSC ${user.org.bankIfsc ?? ""}` : ""}.\n\n` +
+    `Regards,\n${user.name}\n${user.org.name}`;
 
   return (
     <>
@@ -90,6 +98,16 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
           {isInvoice && invoice.status !== "DRAFT" && invoice.status !== "CANCELLED" && (
             <Card>
               <CardHeader title="Payments" subtitle={`Received ${formatINR(invoice.amountPaid)} · Balance ${formatINR(balance)}`} />
+              {balance > 0 && (
+                <div className="flex gap-2 border-b border-line px-4 py-2.5">
+                  <a href={whatsappLink(invoice.client.phone, reminderText)} target="_blank" className={buttonClass("secondary", "sm", "flex-1 group")}>
+                    <MessageCircle className="send-icon h-3.5 w-3.5 text-emerald-600" /> Remind on WhatsApp
+                  </a>
+                  <a href={mailtoLink(invoice.client.email, `Payment reminder – ${invoice.number}`, reminderText)} className={buttonClass("secondary", "sm", "flex-1 group")}>
+                    <Mail className="send-icon h-3.5 w-3.5" /> Email
+                  </a>
+                </div>
+              )}
               {invoice.payments.length > 0 && (
                 <ul className="divide-y divide-line">
                   {invoice.payments.map((p) => (
