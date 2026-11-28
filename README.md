@@ -11,6 +11,7 @@ and `DIRECT_URL` (session pooler, port 5432), plus `AUTH_SECRET`. On Vercel also
 ```bash
 npm install
 npm run dev        # http://localhost:3000
+npm test           # GST maths, due dates, working days, CSV parsing (Vitest)
 ```
 
 `npm run db:push` applies schema changes; `npm run db:seed` loads the demo firm into an **empty** database only.
@@ -25,6 +26,9 @@ the app talks to Postgres directly through Prisma.
 | `staff@demo.in` | Staff | Article Assistant |
 | `rohit@demo.in` | Manager | Managing Partner |
 | `aman@demo.in`, `kiran@demo.in` | Staff | Semi-qualified Assistant, Accounts Executive |
+
+**Client portal demo:** sign in at `/portal/login` with `patil@client.demo` (password is the same) — Patil Engineering's contact.
+Managers give portal access from a client's page → *Client portal access*.
 
 **Roles:** a firm can have several **Managers** (admins: team, settings, approvals, project settings) and any number of **Staff**.
 Every member has a free-text **job designation** that managers set on the Team page.

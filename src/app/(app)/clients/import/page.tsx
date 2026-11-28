@@ -28,7 +28,7 @@ export default async function ImportClientsPage() {
       />
       <div className="grid gap-5 lg:grid-cols-[1fr_380px]">
         <Card>
-          <CardHeader title="Upload CSV" subtitle="Each row becomes a client. Rows with errors or duplicates are skipped and listed." />
+          <CardHeader title="Upload Excel or CSV" subtitle="Each row becomes a client. Rows with errors or duplicates are skipped and listed." />
           <div className="p-5">
             <ImportForm />
           </div>
@@ -42,7 +42,7 @@ export default async function ImportClientsPage() {
             </li>
             <li>State can be a name (Maharashtra) or GST code (27). If blank, it&apos;s taken from the GSTIN.</li>
             <li>
-              In Excel: <b>File → Save as → CSV UTF-8</b>. From Tally: export the ledger list to Excel first, then save as CSV.
+              Upload the Excel file (.xlsx) directly — the first sheet is read — or a CSV. From Tally: export the ledger list to Excel first.
             </li>
             <li>Clients already present (same name, PAN or GSTIN) are skipped, so re-uploading is safe.</li>
           </ol>

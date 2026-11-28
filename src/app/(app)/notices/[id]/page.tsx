@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { assertClientVisible, clientScope } from "@/lib/scope";
 import { notFound } from "next/navigation";
 import { FileText } from "lucide-react";
 import { db } from "@/lib/db";
@@ -17,11 +18,13 @@ export const metadata = { title: "Notice" };
 export default async function NoticePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const user = await requireUser();
+  const scope = await clientScope(user);
   const notice = await db.notice.findFirst({
     where: { id, orgId: user.orgId },
     include: { client: true, assignee: true, attachments: { select: { id: true, fileName: true, size: true, category: true, createdAt: true, uploadedBy: { select: { name: true } } }, orderBy: { createdAt: "desc" } } },
   });
   if (!notice) notFound();
+  assertClientVisible(scope, notice.clientId);
   const [clients, users, history] = await Promise.all([
     db.client.findMany({ where: { orgId: user.orgId }, select: { id: true, name: true }, orderBy: { name: "asc" } }),
     db.user.findMany({ where: { orgId: user.orgId, active: true }, select: { id: true, name: true }, orderBy: { name: "asc" } }),
@@ -90,7 +93,7 @@ export default async function NoticePage({ params }: { params: Promise<{ id: str
                     {a.fileName}
                   </a>
                   <Badge>{a.category === "REPLY" ? "Reply" : a.category === "ORDER" ? "Order" : a.category === "NOTICE" ? "Notice" : "Other"}</Badge>
-                  <span className="text-xs text-muted">{Math.ceil(a.size / 1024)} KB · {a.uploadedBy.name}</span>
+                  <span className="text-xs text-muted">{Math.ceil(a.size / 1024)} KB · {a.uploadedBy?.name ?? "Client (portal)"}</span>
                   <form action={deleteAttachment.bind(null, a.id)}>
                     <ConfirmButton message={`Delete ${a.fileName}?`} className="text-xs font-bold text-muted hover:text-red-700">
                       Delete

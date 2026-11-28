@@ -114,12 +114,33 @@ export default async function SettingsPage() {
               </div>
             </Card>
             <Card>
-              <CardHeader title="Leave policy" />
-              <div className="p-4">
-                <Field label="Leave days per person per year" hint="Calendar year, working days (Sundays and holidays don't count). Staff can't request beyond this; managers can.">
-                  <input name="annualLeaveDays" type="number" min={0} max={60} defaultValue={org.annualLeaveDays} className="field w-32" />
+              <CardHeader title="Leave policy" subtitle="Days per person per calendar year, counting working days only. Staff can't go over; managers can." />
+              <div className="grid grid-cols-2 gap-3 p-4 sm:grid-cols-4">
+                <Field label="Casual">
+                  <input name="casualLeaveDays" type="number" min={0} max={60} defaultValue={org.casualLeaveDays} className="field" />
+                </Field>
+                <Field label="Sick">
+                  <input name="sickLeaveDays" type="number" min={0} max={60} defaultValue={org.sickLeaveDays} className="field" />
+                </Field>
+                <Field label="Earned">
+                  <input name="annualLeaveDays" type="number" min={0} max={60} defaultValue={org.annualLeaveDays} className="field" />
+                </Field>
+                <Field label="Carry forward (max)" hint="Unused earned leave">
+                  <input name="carryForwardMax" type="number" min={0} max={60} defaultValue={org.carryForwardMax} className="field" />
                 </Field>
               </div>
+            </Card>
+            <Card>
+              <CardHeader title="Access" />
+              <label className="flex items-start gap-3 p-4">
+                <input type="checkbox" name="staffSeeAssignedOnly" defaultChecked={org.staffSeeAssignedOnly} className="mt-1 h-4 w-4 accent-[#2b2d31]" />
+                <span>
+                  <span className="block text-sm font-bold text-ink">Staff see only their clients</span>
+                  <span className="block text-[13px] font-medium text-muted">
+                    When on, Staff only see clients they manage, or where they prepare or review a compliance — in filings, documents, notices, invoices, search and the calendar. Managers always see everything.
+                  </span>
+                </span>
+              </label>
             </Card>
             {!disabled && <SubmitButton className="w-full">Save settings</SubmitButton>}
           </div>

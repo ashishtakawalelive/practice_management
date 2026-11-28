@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { byClient, clientScope } from "@/lib/scope";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { NOTICE_AUTHORITIES, NOTICE_STATUS_LABEL } from "@/lib/constants";
@@ -15,15 +16,16 @@ const STATUS_TONE: Record<string, "gray" | "amber" | "blue" | "violet" | "green"
 
 export default async function NoticesPage({ searchParams }: { searchParams: Promise<{ show?: string }> }) {
   const user = await requireUser();
+  const scope = await clientScope(user);
   const { show } = await searchParams;
   const today = todayIST();
   const [notices, clients, users] = await Promise.all([
     db.notice.findMany({
-      where: { orgId: user.orgId, ...(show === "closed" ? { status: "CLOSED" } : show === "all" ? {} : { status: { not: "CLOSED" } }) },
+      where: { orgId: user.orgId, ...byClient(scope), ...(show === "closed" ? { status: "CLOSED" } : show === "all" ? {} : { status: { not: "CLOSED" } }) },
       include: { client: true, assignee: true, _count: { select: { attachments: true } } },
       orderBy: [{ responseDue: "asc" }, { issueDate: "desc" }],
     }),
-    db.client.findMany({ where: { orgId: user.orgId, active: true }, select: { id: true, name: true }, orderBy: { name: "asc" } }),
+    db.client.findMany({ where: { orgId: user.orgId, active: true, ...(scope ? { id: { in: scope } } : {}) }, select: { id: true, name: true }, orderBy: { name: "asc" } }),
     db.user.findMany({ where: { orgId: user.orgId, active: true }, select: { id: true, name: true }, orderBy: { name: "asc" } }),
   ]);
   const open = notices.filter((n) => n.status !== "CLOSED");

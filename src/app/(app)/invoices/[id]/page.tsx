@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { assertClientVisible, clientScope } from "@/lib/scope";
 import { notFound } from "next/navigation";
 import { Pencil, Copy, FileMinus, FileCheck2, MessageCircle, Mail } from "lucide-react";
 import { mailtoLink, whatsappLink } from "@/lib/compliance";
@@ -22,11 +23,13 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 export default async function InvoicePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const user = await requireUser();
+  const scope = await clientScope(user);
   const invoice = await db.invoice.findFirst({
     where: { id, orgId: user.orgId },
     include: { client: true, lines: { orderBy: { position: "asc" } }, payments: { orderBy: { date: "desc" } } },
   });
   if (!invoice) notFound();
+  assertClientVisible(scope, invoice.clientId);
 
   const isInvoice = invoice.docType === "INVOICE";
   const balance = round2(invoice.total - invoice.amountPaid);

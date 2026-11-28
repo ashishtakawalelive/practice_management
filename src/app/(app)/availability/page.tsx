@@ -2,10 +2,10 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight, Download } from "lucide-react";
 import { db } from "@/lib/db";
 import { canManage, requireUser } from "@/lib/auth";
-import { AVAILABILITY_LABEL } from "@/lib/constants";
+import { AVAILABILITY_LABEL, LEAVE_TYPES } from "@/lib/constants";
 import { addDays, formatDate, formatDateShort, isoDate, todayIST } from "@/lib/dates";
 import { parseMonth, sameDay, WEEKLY_OFF, workingDaysIn } from "@/lib/calendar";
-import { leaveUsed } from "@/lib/availability";
+import { leaveBalances } from "@/lib/availability";
 import { Avatar, Badge, Card, CardHeader, Field, PageHeader, Table, Td, Th, buttonClass, cn } from "@/components/ui";
 import { ActionForm, SubmitButton, ConfirmButton } from "@/components/form-bits";
 import { markAvailability, decideEntry, cancelEntry, addHoliday, deleteHoliday, addBlackout, deleteBlackout } from "./actions";
@@ -43,8 +43,8 @@ export default async function AvailabilityPage({ searchParams }: { searchParams:
     }),
   ]);
 
-  const myLeave = await leaveUsed(user.orgId, user.id, today.getUTCFullYear());
-  const quota = user.org.annualLeaveDays;
+  const bal = await leaveBalances(user.orgId, user.id, today.getUTCFullYear(), user.org);
+  const balances = [bal.CASUAL, bal.SICK, bal.EARNED];
   const blackouts = await db.leaveBlackout.findMany({ where: { orgId: user.orgId, endDate: { gte: addDays(today, -31) } }, orderBy: { startDate: "asc" } });
   const blackoutOn = (d: Date) => blackouts.find((b) => b.startDate <= d && b.endDate >= d);
   const holidayMap = new Map(holidays.map((h) => [h.date.getTime(), h.name]));
@@ -217,16 +217,24 @@ export default async function AvailabilityPage({ searchParams }: { searchParams:
         <div className="space-y-5 self-start">
           <Card className="px-5 py-4">
             <p className="text-[13px] font-bold tracking-wide text-[#3d4045] uppercase">Your leave · {today.getUTCFullYear()}</p>
-            <div className="mt-1 flex items-baseline gap-2">
-              <span className="text-[2rem] leading-none font-extrabold tabular-nums">{Math.max(0, quota - myLeave.used)}</span>
-              <span className="text-sm font-semibold text-muted">
-                days left · {myLeave.used} of {quota} used
-              </span>
+            <div className="mt-3 space-y-3">
+              {balances.map((b) => (
+                <div key={b.kind}>
+                  <div className="flex items-baseline justify-between">
+                    <span className="text-sm font-bold">{LEAVE_TYPES[b.kind]}</span>
+                    <span className="text-sm font-semibold text-muted tabular-nums">
+                      <b className="text-ink">{b.left}</b> left of {b.quota}
+                    </span>
+                  </div>
+                  <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-[#ededeb]">
+                    <div className={cn("h-full rounded-full", b.used > b.quota ? "bg-red-500" : "bg-ink")} style={{ width: `${Math.min(100, b.quota ? (b.used / b.quota) * 100 : 0)}%` }} />
+                  </div>
+                </div>
+              ))}
             </div>
-            <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#ededeb]">
-              <div className={cn("h-full rounded-full", myLeave.used > quota ? "bg-red-500" : "bg-ink")} style={{ width: `${Math.min(100, quota ? (myLeave.used / quota) * 100 : 0)}%` }} />
-            </div>
-            <p className="mt-2 text-xs font-medium text-muted">Includes pending requests. Set the yearly quota in Firm settings.</p>
+            <p className="mt-3 text-xs font-medium text-muted">
+              Includes pending requests.{bal.EARNED.carry ? ` Earned includes ${bal.EARNED.carry} day(s) carried from last year.` : ""} Quotas are set in Firm settings.
+            </p>
           </Card>
           <Card>
             <CardHeader title="Mark your status" subtitle="Leave needs approval. OOO and WFH are recorded straight away." />
@@ -245,6 +253,15 @@ export default async function AvailabilityPage({ searchParams }: { searchParams:
               <Field label="Status">
                 <select name="type" defaultValue="LEAVE" className="field">
                   {Object.entries(AVAILABILITY_LABEL).map(([k, v]) => (
+                    <option key={k} value={k}>
+                      {v}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+              <Field label="Leave type" hint="Used only when the status is Leave">
+                <select name="leaveType" defaultValue="CASUAL" className="field">
+                  {Object.entries(LEAVE_TYPES).map(([k, v]) => (
                     <option key={k} value={k}>
                       {v}
                     </option>

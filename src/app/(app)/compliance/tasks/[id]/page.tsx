@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { assertClientVisible, clientScope } from "@/lib/scope";
 import { notFound } from "next/navigation";
 import { CheckCircle2, Download, FileText, MessageCircle, Mail, Trash2, Undo2 } from "lucide-react";
 import { db } from "@/lib/db";
@@ -37,6 +38,7 @@ const UDIN_TYPES: Record<string, string> = { AUDIT_REPORT: "Audit report", TAX_A
 export default async function TaskPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const user = await requireUser();
+  const scope = await clientScope(user);
   const task = await db.complianceTask.findFirst({
     where: { id, orgId: user.orgId },
     include: {
@@ -46,7 +48,7 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
       reviewer: true,
       filedBy: true,
       invoice: true,
-      documents: { orderBy: [{ status: "asc" }, { requestedAt: "asc" }] },
+      documents: { orderBy: [{ status: "asc" }, { requestedAt: "asc" }], include: { uploads: { select: { id: true, fileName: true } } } },
       attachments: { select: { id: true, fileName: true, size: true, createdAt: true, uploadedBy: { select: { name: true } } }, orderBy: { createdAt: "desc" } },
       workLogs: { include: { user: true }, orderBy: { date: "desc" } },
       udins: { include: { signedBy: true } },
@@ -54,6 +56,7 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
     },
   });
   if (!task) notFound();
+  assertClientVisible(scope, task.clientId);
 
   const [users, history] = await Promise.all([
     db.user.findMany({ where: { orgId: user.orgId, active: true }, orderBy: { name: "asc" } }),
@@ -185,6 +188,11 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
                     </button>
                   </form>
                   <span className={cn("flex-1", d.status === "RECEIVED" && "text-muted line-through")}>{d.title}</span>
+                  {d.uploads.map((u) => (
+                    <a key={u.id} href={`/files/${u.id}`} target="_blank" className="rounded-full bg-[#ededeb] px-2 py-0.5 text-xs font-bold hover:bg-[#dddddb]" title="Uploaded by the client through the portal">
+                      ↓ {u.fileName.length > 24 ? u.fileName.slice(0, 22) + "…" : u.fileName}
+                    </a>
+                  ))}
                   <span className="text-xs text-muted">
                     {d.status === "RECEIVED" ? `received ${formatDate(d.receivedAt)}` : d.reminderCount ? `reminded ${d.reminderCount}× · ${relativeTime(d.lastReminderAt!)}` : `asked ${relativeTime(d.requestedAt)}`}
                   </span>
@@ -222,7 +230,7 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
                         {a.fileName}
                       </a>
                       <span className="text-xs text-muted">
-                        {Math.ceil(a.size / 1024)} KB · {a.uploadedBy.name}
+                        {Math.ceil(a.size / 1024)} KB · {a.uploadedBy?.name ?? "Client (portal)"}
                       </span>
                       <a href={`/files/${a.id}`} download className="rounded p-1 text-muted hover:text-ink" title="Download">
                         <Download className="h-3.5 w-3.5" />

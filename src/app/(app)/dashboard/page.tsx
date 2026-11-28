@@ -7,11 +7,13 @@ import { formatINR } from "@/lib/gst";
 import { Avatar, Badge, Card, CardHeader, Stat, cn } from "@/components/ui";
 import { TypeIcon, PriorityIcon, StatusBadge } from "@/components/issue-bits";
 import { InvoiceStatusBadge } from "../invoices/status";
+import { byClient, clientScope } from "@/lib/scope";
 
 export const metadata = { title: "Dashboard" };
 
 export default async function DashboardPage() {
   const user = await requireUser();
+  const scope = await clientScope(user);
   const today = todayIST();
   const manager = canManage(user);
 
@@ -32,7 +34,7 @@ export default async function DashboardPage() {
     availabilityOn(user.orgId, today),
     manager ? db.availabilityEntry.count({ where: { orgId: user.orgId, status: "PENDING" } }) : Promise.resolve(0),
     db.invoice.findMany({
-      where: { orgId: user.orgId, docType: "INVOICE", status: { in: ["SENT", "PARTIAL"] } },
+      where: { orgId: user.orgId, ...byClient(scope), docType: "INVOICE", status: { in: ["SENT", "PARTIAL"] } },
       include: { client: true },
       orderBy: { dueDate: "asc" },
     }),

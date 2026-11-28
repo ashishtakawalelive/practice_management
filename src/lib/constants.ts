@@ -174,3 +174,6 @@ export const CLIENT_DOC_CATEGORIES: Record<string, string> = {
   KYC_OTHER: "KYC – Other",
   OTHER: "Other document",
 };
+
+/* ───────── Leave types ───────── */
+export const LEAVE_TYPES: Record<string, string> = { CASUAL: "Casual", SICK: "Sick", EARNED: "Earned" };

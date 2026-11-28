@@ -7,11 +7,13 @@ import { formatINR } from "@/lib/gst";
 import { Card, CardHeader, EmptyState, PageHeader } from "@/components/ui";
 import { TypeIcon, StatusBadge } from "@/components/issue-bits";
 import { TaskStatusBadge } from "@/components/compliance-bits";
+import { byClient, clientScope } from "@/lib/scope";
 
 export const metadata = { title: "Search" };
 
 export default async function SearchPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const user = await requireUser();
+  const scope = await clientScope(user);
   const q = ((await searchParams).q ?? "").trim();
 
   // Jump straight to an issue when the query is an issue key, e.g. "gst-3"
@@ -26,6 +28,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         db.complianceTask.findMany({
           where: {
             orgId: user.orgId,
+            ...byClient(scope),
             OR: [
               { client: { name: { contains: q, mode: "insensitive" as const } } },
               { complianceType: { name: { contains: q, mode: "insensitive" as const } } },
@@ -44,11 +47,11 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           take: 25,
         }),
         db.client.findMany({
-          where: { orgId: user.orgId, OR: [{ name: { contains: q, mode: "insensitive" as const } }, { pan: { contains: q.toUpperCase(), mode: "insensitive" as const } }, { gstin: { contains: q.toUpperCase(), mode: "insensitive" as const } }] },
+          where: { orgId: user.orgId, ...(scope ? { id: { in: scope } } : {}), OR: [{ name: { contains: q, mode: "insensitive" as const } }, { pan: { contains: q.toUpperCase(), mode: "insensitive" as const } }, { gstin: { contains: q.toUpperCase(), mode: "insensitive" as const } }] },
           take: 10,
         }),
         db.invoice.findMany({
-          where: { orgId: user.orgId, OR: [{ number: { contains: q.toUpperCase(), mode: "insensitive" as const } }, { client: { name: { contains: q, mode: "insensitive" as const } } }] },
+          where: { orgId: user.orgId, ...byClient(scope), OR: [{ number: { contains: q.toUpperCase(), mode: "insensitive" as const } }, { client: { name: { contains: q, mode: "insensitive" as const } } }] },
           include: { client: true },
           take: 10,
         }),

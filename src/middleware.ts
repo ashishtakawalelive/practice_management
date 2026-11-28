@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { SESSION_COOKIE, verifySession } from "@/lib/session";
+import { PORTAL_COOKIE, SESSION_COOKIE, verifyPortalSession, verifySession } from "@/lib/session";
 
 const PUBLIC = ["/login", "/signup"];
 // Machine endpoints authenticate themselves (e.g. CRON_SECRET), not with the login cookie.
@@ -8,6 +8,16 @@ const MACHINE = ["/api/cron/"];
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
   if (MACHINE.some((p) => pathname.startsWith(p))) return NextResponse.next();
+
+  // Client portal: its own sign-in and cookie, fully separate from staff sessions.
+  if (pathname === "/portal" || pathname.startsWith("/portal/")) {
+    const portal = await verifyPortalSession(req.cookies.get(PORTAL_COOKIE)?.value);
+    const isLogin = pathname === "/portal/login";
+    if (!portal && !isLogin) return NextResponse.redirect(new URL("/portal/login", req.url));
+    if (portal && isLogin) return NextResponse.redirect(new URL("/portal", req.url));
+    return NextResponse.next();
+  }
+
   const session = await verifySession(req.cookies.get(SESSION_COOKIE)?.value);
   const isPublic = PUBLIC.some((p) => pathname.startsWith(p));
 

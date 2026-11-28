@@ -50,6 +50,10 @@ export async function updateOrg(_: FormState, data: FormData): Promise<FormState
       creditPrefix: prefix("creditPrefix", "CN"),
       invoiceTerms: str(data, "invoiceTerms") || null,
       annualLeaveDays: Math.min(60, Math.max(0, parseInt(str(data, "annualLeaveDays"), 10) || 0)),
+      casualLeaveDays: Math.min(60, Math.max(0, parseInt(str(data, "casualLeaveDays"), 10) || 0)),
+      sickLeaveDays: Math.min(60, Math.max(0, parseInt(str(data, "sickLeaveDays"), 10) || 0)),
+      carryForwardMax: Math.min(60, Math.max(0, parseInt(str(data, "carryForwardMax"), 10) || 0)),
+      staffSeeAssignedOnly: data.get("staffSeeAssignedOnly") === "on",
     },
   });
   await audit(user, "settings.updated", "Organization", user.orgId, "Updated firm settings");

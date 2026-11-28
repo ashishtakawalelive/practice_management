@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { clientScope } from "@/lib/scope";
 import { CheckCircle2, Mail, MessageCircle } from "lucide-react";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
@@ -11,15 +12,16 @@ export const metadata = { title: "Pending documents" };
 
 export default async function DocumentsPage() {
   const user = await requireUser();
+  const scope = await clientScope(user);
   const today = todayIST();
   const [pending, receivedRecent, clients] = await Promise.all([
     db.documentRequest.findMany({
-      where: { orgId: user.orgId, status: "PENDING" },
+      where: { orgId: user.orgId, ...(scope ? { clientId: { in: scope } } : {}), status: "PENDING" },
       include: { client: true, task: { include: { complianceType: true } } },
       orderBy: { requestedAt: "asc" },
     }),
     db.documentRequest.count({ where: { orgId: user.orgId, status: "RECEIVED", receivedAt: { gte: new Date(Date.now() - 7 * 86400000) } } }),
-    db.client.findMany({ where: { orgId: user.orgId, active: true }, select: { id: true, name: true }, orderBy: { name: "asc" } }),
+    db.client.findMany({ where: { orgId: user.orgId, active: true, ...(scope ? { id: { in: scope } } : {}) }, select: { id: true, name: true }, orderBy: { name: "asc" } }),
   ]);
 
   const byClient = new Map<string, { client: (typeof pending)[number]["client"]; docs: typeof pending }>();

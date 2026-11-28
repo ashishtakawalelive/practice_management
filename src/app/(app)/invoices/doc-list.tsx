@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { byClient } from "@/lib/scope";
 import { Plus } from "lucide-react";
 import { db } from "@/lib/db";
 import { DOC_TYPE_LABEL, DOC_TYPE_PLURAL } from "@/lib/constants";
@@ -35,6 +36,7 @@ export async function DocList({
   q,
   retainerMonth,
   retainersCreated,
+  clientIds = null,
 }: {
   orgId: string;
   basePath: string;
@@ -45,6 +47,8 @@ export async function DocList({
   /** "YYYY-MM": shows the "Create retainer invoices" button (managers only). */
   retainerMonth?: string;
   retainersCreated?: string;
+  /** Restrict to these clients (staff scope); null = all. */
+  clientIds?: string[] | null;
 }) {
   const isQuote = activeType === "QUOTATION";
   const filters = isQuote ? QUOTE_FILTERS : FILTERS;
@@ -56,6 +60,7 @@ export async function DocList({
       where: {
         orgId,
         docType: activeType,
+        ...byClient(clientIds),
         ...filters[f].where,
         ...(f === "overdue" ? { dueDate: { lt: today } } : {}),
         ...(q ? { OR: [{ number: { contains: q, mode: "insensitive" as const } }, { client: { name: { contains: q, mode: "insensitive" as const } } }] } : {}),
@@ -100,6 +105,19 @@ export async function DocList({
           </>
         }
       />
+      {retainerMonth && activeType === "INVOICE" && (
+        <form action="/invoices/gst-register" method="get" className="mb-5 flex flex-wrap items-center gap-2 rounded-2xl border border-line bg-white px-4 py-3 shadow-card">
+          <span className="mr-1 text-sm font-extrabold">GST sales register</span>
+          <span className="text-[13px] font-medium text-muted">for GSTR-1 preparation · month</span>
+          <input type="month" name="month" defaultValue={retainerMonth} required className="field h-9 w-44 py-1" />
+          <button name="kind" value="invoices" className={buttonClass("secondary", "sm")}>
+            Invoice-wise (CSV)
+          </button>
+          <button name="kind" value="hsn" className={buttonClass("secondary", "sm")}>
+            HSN summary (CSV)
+          </button>
+        </form>
+      )}
       {retainersCreated && (
         <p className="mb-4 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
           {retainersCreated === "0" ? "No new retainer invoices — every retainer client is already billed for this month." : `Created ${retainersCreated} retainer draft invoice(s). Review and finalise them below.`}

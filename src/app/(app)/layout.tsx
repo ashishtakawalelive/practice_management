@@ -1,4 +1,5 @@
 import { requireUser, canManage } from "@/lib/auth";
+import { clientScope } from "@/lib/scope";
 import { db } from "@/lib/db";
 import { TopNav } from "@/components/top-nav";
 import { CommandBar } from "@/components/command-bar";
@@ -8,11 +9,12 @@ import { relativeTime } from "@/lib/dates";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
+  const scope = await clientScope(user);
   const [projects, pendingApprovals, pendingDocs, clients, notes, unread] = await Promise.all([
     db.project.findMany({ where: { orgId: user.orgId, archived: false }, select: { key: true, name: true }, orderBy: { name: "asc" } }),
     db.availabilityEntry.count({ where: { orgId: user.orgId, status: "PENDING" } }),
     db.documentRequest.count({ where: { orgId: user.orgId, status: "PENDING" } }),
-    db.client.findMany({ where: { orgId: user.orgId, active: true }, select: { id: true, name: true }, orderBy: { name: "asc" } }),
+    db.client.findMany({ where: { orgId: user.orgId, active: true, ...(scope ? { id: { in: scope } } : {}) }, select: { id: true, name: true }, orderBy: { name: "asc" } }),
     db.notification.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" }, take: 8 }),
     db.notification.count({ where: { userId: user.id, readAt: null } }),
   ]);

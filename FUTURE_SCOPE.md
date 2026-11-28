@@ -151,6 +151,21 @@ _Updated 15 Nov 2026 after the compliance build._
 
 ---
 
+### Added 28 Nov 2026 (second batch)
+
+| Feature | Status | Notes |
+|---|---|---|
+| **Client portal** | ✅ | `/portal`: separate sign-in (own cookie and token audience). Clients see plain-language filing status and ARNs, upload requested documents (auto-marked received, firm notified) and view/print invoices. Managers grant/revoke access per client contact. |
+| **Staff see only their clients** | ✅ (off by default) | Firm settings → Access. Applies to filings, calendar, documents, notices, clients, invoices, quotations, search, dashboard and the command bar. |
+| **Leave types** | ✅ | Casual / Sick / Earned quotas; earned leave carries forward (capped). Older entries count as Earned. |
+| **Excel import** | ✅ | `.xlsx` (first sheet) as well as CSV. |
+| **GST sales register** | ✅ | Invoices page → invoice-wise and HSN-wise CSV for any month (credit notes negative). |
+| **Automated tests** | ✅ | `npm test` — 34 tests on GST maths, due dates, working days, CSV. |
+
+Still open: Supabase Storage for files (needs a service key), automatic WhatsApp/email (needs a provider), e-invoicing (GSP), payroll, credentials vault.
+
+---
+
 ## 5. Roles — proposed (to be confirmed)
 
 Decided (2026-11-14): two roles — **Manager** (org admin; a firm can have several) and **Staff**. Each member has a

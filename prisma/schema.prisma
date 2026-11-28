@@ -39,7 +39,11 @@ model Organization {
   creditPrefix  String   @default("CN")
   proformaPrefix String  @default("PI")
   invoiceTerms  String?
-  annualLeaveDays Int    @default(18) // leave quota per member per calendar year
+  annualLeaveDays Int    @default(18) // EARNED leave quota per member per calendar year
+  casualLeaveDays Int    @default(8)
+  sickLeaveDays   Int    @default(6)
+  carryForwardMax Int    @default(15) // max unused earned leave carried into the next year
+  staffSeeAssignedOnly Boolean @default(false) // staff only see clients they manage, prepare or review
   createdAt     DateTime @default(now())
 
   users        User[]
@@ -60,6 +64,7 @@ model Organization {
   leaveBlackouts   LeaveBlackout[]
   notifications    Notification[]
   notices          Notice[]
+  portalUsers      ClientUser[]
 }
 
 model User {
@@ -139,6 +144,7 @@ model Client {
   udins            Udin[]
   notices          Notice[]
   files            Attachment[] @relation("ClientFiles")
+  portalUsers      ClientUser[]
 
   @@index([orgId])
 }
@@ -328,6 +334,7 @@ model AvailabilityEntry {
   startDate  DateTime // stored as UTC midnight of the local date
   endDate    DateTime
   halfDay    Boolean  @default(false)
+  leaveType  String?  // CASUAL | SICK | EARNED (only for type LEAVE; null = earned)
   note       String?
   status     String   @default("APPROVED") // PENDING | APPROVED | REJECTED
   approverId String?
@@ -557,6 +564,7 @@ model DocumentRequest {
   receivedAt     DateTime?
   lastReminderAt DateTime?
   reminderCount  Int       @default(0)
+  uploads        Attachment[] @relation("RequestUploads")
 
   @@index([orgId, status])
   @@index([clientId])
@@ -570,6 +578,9 @@ model Attachment {
   org          Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
   taskId       String?
   task         ComplianceTask? @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  documentRequestId String?
+  documentRequest   DocumentRequest? @relation("RequestUploads", fields: [documentRequestId], references: [id], onDelete: SetNull)
+  uploadedByClientId String? // set when a client uploaded it through the portal
   noticeId     String?
   notice       Notice?  @relation(fields: [noticeId], references: [id], onDelete: Cascade)
   clientId     String?  // client document / KYC file (not tied to a filing)
@@ -580,8 +591,8 @@ model Attachment {
   mimeType     String
   size         Int
   data         Bytes
-  uploadedById String
-  uploadedBy   User     @relation(fields: [uploadedById], references: [id])
+  uploadedById String?  // null when a client uploaded through the portal
+  uploadedBy   User?    @relation(fields: [uploadedById], references: [id])
   createdAt    DateTime @default(now())
 
   @@index([taskId])
@@ -717,4 +728,21 @@ model TaskChecklistItem {
   doneBy    User?     @relation(fields: [doneById], references: [id], onDelete: SetNull)
 
   @@index([taskId])
+}
+
+/// A client's contact who can sign in to the client portal (separate from firm users).
+model ClientUser {
+  id           String    @id @default(cuid())
+  orgId        String
+  org          Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  clientId     String
+  client       Client    @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  name         String
+  email        String    @unique
+  passwordHash String
+  active       Boolean   @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+
+  @@index([clientId])
 }

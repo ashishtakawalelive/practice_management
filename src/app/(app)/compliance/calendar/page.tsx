@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { byClient, clientScope } from "@/lib/scope";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
@@ -12,6 +13,7 @@ const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 export default async function CalendarPage({ searchParams }: { searchParams: Promise<{ month?: string; staff?: string }> }) {
   const user = await requireUser();
+  const scope = await clientScope(user);
   const sp = await searchParams;
   const mo = parseMonthParam(sp.month);
   const today = todayIST();
@@ -27,12 +29,12 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
 
   const [tasks, notices, holidays] = await Promise.all([
     db.complianceTask.findMany({
-      where: { orgId: user.orgId, dueDate: { gte: gridStart, lte: gridEnd }, ...(staff ? { OR: [{ preparerId: staff }, { reviewerId: staff }] } : {}) },
+      where: { orgId: user.orgId, ...byClient(scope), dueDate: { gte: gridStart, lte: gridEnd }, ...(staff ? { OR: [{ preparerId: staff }, { reviewerId: staff }] } : {}) },
       include: { client: { select: { name: true } }, complianceType: { select: { name: true } } },
       orderBy: [{ complianceTypeId: "asc" }],
     }),
     db.notice.findMany({
-      where: { orgId: user.orgId, status: { not: "CLOSED" }, OR: [{ responseDue: { gte: gridStart, lte: gridEnd } }, { hearingDate: { gte: gridStart, lte: gridEnd } }] },
+      where: { orgId: user.orgId, ...byClient(scope), status: { not: "CLOSED" }, OR: [{ responseDue: { gte: gridStart, lte: gridEnd } }, { hearingDate: { gte: gridStart, lte: gridEnd } }] },
       include: { client: { select: { name: true } } },
     }),
     db.holiday.findMany({ where: { orgId: user.orgId, date: { gte: gridStart, lte: gridEnd } } }),

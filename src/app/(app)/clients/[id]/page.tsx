@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { assertClientVisible, clientScope } from "@/lib/scope";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { canManage, requireUser } from "@/lib/auth";
@@ -13,13 +14,14 @@ import { Card, CardHeader, LinkButton, PageHeader, Stat, Table, Td, Th, Badge, E
 import { ActionForm, ConfirmButton, SubmitButton } from "@/components/form-bits";
 import { InvoiceStatusBadge } from "../../invoices/status";
 import { ClientFields } from "../client-form";
-import { updateClient, setClientActive, uploadClientFile } from "../actions";
+import { updateClient, setClientActive, uploadClientFile, addPortalUser, setPortalUserActive } from "../actions";
 import { deleteAttachment } from "../../compliance/actions";
 import { CLIENT_DOC_CATEGORIES } from "@/lib/constants";
 
 export default async function ClientPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const user = await requireUser();
+  const scope = await clientScope(user);
   const client = await db.client.findFirst({
     where: { id, orgId: user.orgId },
     include: {
@@ -28,8 +30,9 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
     },
   });
   if (!client) notFound();
+  assertClientVisible(scope, client.id);
   await ensureComplianceTypes(user.orgId);
-  const [users, types, links, tasks, unbilled, dscs, files, notices] = await Promise.all([
+  const [users, types, links, tasks, unbilled, dscs, files, notices, portalUsers] = await Promise.all([
     db.user.findMany({ where: { orgId: user.orgId, active: true }, select: { id: true, name: true }, orderBy: { name: "asc" } }),
     db.complianceType.findMany({ where: { orgId: user.orgId, active: true }, orderBy: { position: "asc" } }),
     db.clientCompliance.findMany({ where: { clientId: client.id } }),
@@ -42,6 +45,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
       orderBy: { createdAt: "desc" },
     }),
     db.notice.findMany({ where: { clientId: client.id, status: { not: "CLOSED" } }, orderBy: { responseDue: "asc" } }),
+    db.clientUser.findMany({ where: { clientId: client.id }, orderBy: { createdAt: "asc" } }),
   ]);
   const manager = canManage(user);
   const today = todayIST();
@@ -215,6 +219,37 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
               </SubmitButton>
             </ActionForm>
           </Card>
+
+          {manager && (
+            <Card>
+              <CardHeader
+                title="Client portal access"
+                subtitle="Client contacts sign in at /portal to see their filings, upload requested documents and view invoices. They never see internal notes, fees or other clients."
+              />
+              <ul className="divide-y divide-line">
+                {portalUsers.length === 0 && <li className="px-5 py-3 text-sm text-muted">No one from this client has portal access yet.</li>}
+                {portalUsers.map((p) => (
+                  <li key={p.id} className="flex flex-wrap items-center gap-3 px-5 py-2.5 text-sm">
+                    <span className="font-bold">{p.name}</span>
+                    <span className="text-muted">{p.email}</span>
+                    <span className="text-xs text-muted">{p.lastLoginAt ? `last signed in ${formatDate(p.lastLoginAt)}` : "never signed in"}</span>
+                    {!p.active && <Badge tone="red">Access revoked</Badge>}
+                    <form action={setPortalUserActive.bind(null, p.id, !p.active)} className="ml-auto">
+                      <ConfirmButton message={p.active ? `Revoke portal access for ${p.email}?` : `Restore portal access for ${p.email}?`} className="text-xs font-bold text-muted hover:text-ink">
+                        {p.active ? "Revoke" : "Restore"}
+                      </ConfirmButton>
+                    </form>
+                  </li>
+                ))}
+              </ul>
+              <ActionForm action={addPortalUser.bind(null, client.id)} resetOnSuccess className="grid gap-2 border-t border-line px-5 py-3 sm:grid-cols-[1fr_1fr_1fr_auto]">
+                <input name="name" required placeholder="Contact name" defaultValue={portalUsers.length ? "" : client.contactPerson ?? ""} className="field h-9 py-1" />
+                <input name="email" type="email" required placeholder="Email" defaultValue={portalUsers.length ? "" : client.email ?? ""} className="field h-9 py-1" />
+                <input name="password" required minLength={8} placeholder="Temporary password" autoComplete="off" className="field h-9 py-1" />
+                <SubmitButton size="sm">Give access</SubmitButton>
+              </ActionForm>
+            </Card>
+          )}
 
           {notices.length > 0 && (
             <Card>

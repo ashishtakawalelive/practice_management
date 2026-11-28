@@ -98,9 +98,14 @@ const ENTITY_ALIASES: [RegExp, string][] = [
 export async function importClients(_: ImportResult, data: FormData): Promise<ImportResult> {
   const user = await requireUser();
   const file = data.get("file");
-  if (!(file instanceof File) || file.size === 0) return { error: "Choose a CSV file." };
-  if (file.size > 2 * 1024 * 1024) return { error: "CSV files up to 2 MB." };
-  const rows = parseCsv(await file.text());
+  if (!(file instanceof File) || file.size === 0) return { error: "Choose an Excel (.xlsx) or CSV file." };
+  if (file.size > 4 * 1024 * 1024) return { error: "Files up to 4 MB." };
+  let rows: string[][];
+  try {
+    rows = await readSheet(file);
+  } catch {
+    return { error: "Couldn't read that file. Save it as .xlsx or CSV (UTF-8) and try again." };
+  }
   if (rows.length < 2) return { error: "The file has no data rows." };
 
   const header = rows[0].map((h) => h.trim().toLowerCase().replace(/[^a-z]/g, ""));
@@ -197,4 +202,53 @@ export async function uploadClientFile(clientId: string, _: FormState, data: For
   await audit(user, "client.document", "Client", client.id, `${client.name}: uploaded ${CLIENT_DOC_CATEGORIES[category]} (${file.name})`);
   revalidatePath(`/clients/${client.id}`);
   return { ok: true };
+}
+
+/** Rows of the first worksheet (.xlsx) or of a CSV file, as text. */
+async function readSheet(file: File): Promise<string[][]> {
+  if (/\.xlsx$/i.test(file.name)) {
+    const ExcelJS = (await import("exceljs")).default;
+    const wb = new ExcelJS.Workbook();
+    await wb.xlsx.load(Buffer.from(await file.arrayBuffer()) as unknown as ArrayBuffer);
+    const ws = wb.worksheets[0];
+    if (!ws) return [];
+    const rows: string[][] = [];
+    ws.eachRow({ includeEmpty: false }, (row) => {
+      const cells: string[] = [];
+      for (let c = 1; c <= ws.columnCount; c++) cells.push(row.getCell(c).text?.trim() ?? "");
+      if (cells.some((v) => v)) rows.push(cells);
+    });
+    return rows;
+  }
+  return parseCsv(await file.text());
+}
+
+/* ───────────── Client portal access ───────────── */
+
+export async function addPortalUser(clientId: string, _: FormState, data: FormData): Promise<FormState> {
+  const user = await requireUser();
+  if (user.role !== "MANAGER") return { error: "Only managers can give portal access." };
+  const client = await db.client.findFirst({ where: { id: clientId, orgId: user.orgId } });
+  if (!client) return { error: "Client not found." };
+  const name = str(data, "name");
+  const email = str(data, "email").toLowerCase();
+  const password = String(data.get("password") ?? "");
+  if (!name || !email) return { error: "Name and email are required." };
+  if (password.length < 8) return { error: "Temporary password must be at least 8 characters." };
+  if (await db.clientUser.findUnique({ where: { email } })) return { error: "That email already has portal access." };
+  const bcrypt = (await import("bcryptjs")).default;
+  await db.clientUser.create({ data: { orgId: user.orgId, clientId, name, email, passwordHash: await bcrypt.hash(password, 10) } });
+  await audit(user, "portal.access_granted", "Client", clientId, `${client.name}: portal access for ${name} <${email}>`);
+  revalidatePath(`/clients/${clientId}`);
+  return { ok: true };
+}
+
+export async function setPortalUserActive(clientUserId: string, active: boolean) {
+  const user = await requireUser();
+  if (user.role !== "MANAGER") return;
+  const cu = await db.clientUser.findFirst({ where: { id: clientUserId, orgId: user.orgId }, include: { client: true } });
+  if (!cu) return;
+  await db.clientUser.update({ where: { id: cu.id }, data: { active } });
+  await audit(user, active ? "portal.access_restored" : "portal.access_revoked", "Client", cu.clientId, `${cu.client.name}: portal access ${active ? "restored" : "revoked"} for ${cu.email}`);
+  revalidatePath(`/clients/${cu.clientId}`);
 }

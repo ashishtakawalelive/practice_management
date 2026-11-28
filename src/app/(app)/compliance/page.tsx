@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { byClient, clientScope } from "@/lib/scope";
 import { ChevronLeft, ChevronRight, Settings2 } from "lucide-react";
 import { db } from "@/lib/db";
 import { canManage, requireUser } from "@/lib/auth";
@@ -14,6 +15,7 @@ type SP = { month?: string; type?: string; staff?: string; status?: string; olde
 
 export default async function CompliancePage({ searchParams }: { searchParams: Promise<SP> }) {
   const user = await requireUser();
+  const scope = await clientScope(user);
   await ensureComplianceTypes(user.orgId);
   const sp = await searchParams;
   const mo = parseMonthParam(sp.month);
@@ -28,6 +30,7 @@ export default async function CompliancePage({ searchParams }: { searchParams: P
     db.complianceTask.findMany({
       where: {
         orgId: user.orgId,
+        ...byClient(scope),
         AND: [
           { OR: [{ dueDate: { gte: mo.start, lte: mo.end } }, ...(includeOlder ? [{ dueDate: { lt: mo.start }, status: { not: "FILED" } }] : [])] },
           ...(staff ? [{ OR: [{ preparerId: staff }, { reviewerId: staff }] }] : []),

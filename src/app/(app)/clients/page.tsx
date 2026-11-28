@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { clientScope } from "@/lib/scope";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { ENTITY_TYPES } from "@/lib/constants";
@@ -12,12 +13,14 @@ export const metadata = { title: "Clients" };
 
 export default async function ClientsPage({ searchParams }: { searchParams: Promise<{ q?: string; inactive?: string }> }) {
   const user = await requireUser();
+  const scope = await clientScope(user);
   const { q, inactive } = await searchParams;
   const [clients, users] = await Promise.all([
     db.client.findMany({
       where: {
         orgId: user.orgId,
         active: inactive !== "1",
+        ...(scope ? { id: { in: scope } } : {}),
         ...(q ? { OR: [{ name: { contains: q, mode: "insensitive" as const } }, { gstin: { contains: q.toUpperCase(), mode: "insensitive" as const } }, { pan: { contains: q.toUpperCase(), mode: "insensitive" as const } }] } : {}),
       },
       include: {

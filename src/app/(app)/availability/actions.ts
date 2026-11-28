@@ -3,10 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { assertManager, canManage, requireUser } from "@/lib/auth";
-import { AVAILABILITY_LABEL, AVAILABILITY_NEEDS_APPROVAL } from "@/lib/constants";
+import { AVAILABILITY_LABEL, AVAILABILITY_NEEDS_APPROVAL, LEAVE_TYPES } from "@/lib/constants";
 import { formatDate, toDateOnly } from "@/lib/dates";
 import { audit } from "@/lib/audit";
-import { leaveUsed } from "@/lib/availability";
+import { leaveBalances } from "@/lib/availability";
 import { workingDaysIn } from "@/lib/calendar";
 import { managerIds, notify } from "@/lib/notify";
 import type { FormState } from "@/components/form-bits";
@@ -51,14 +51,15 @@ export async function markAvailability(_: FormState, data: FormData): Promise<Fo
       };
   }
 
-  // Annual leave quota (calendar year). Staff can't go over it; managers can record extra leave.
-  if (type === "LEAVE" && !canManage(user)) {
+  // Leave type and yearly quota per type (calendar year). Staff can't go over; managers can record extra leave.
+  const leaveType = type === "LEAVE" ? (LEAVE_TYPES[str(data, "leaveType")] ? str(data, "leaveType") : "CASUAL") : null;
+  if (leaveType && !canManage(user)) {
     const year = startDate.getUTCFullYear();
-    const { used, holidays, from, to } = await leaveUsed(user.orgId, userId, year);
-    const requested = workingDaysIn({ startDate, endDate, halfDay }, from, to, holidays);
-    const quota = user.org.annualLeaveDays;
-    if (used + requested > quota)
-      return { error: `This needs ${requested} day(s) of leave but only ${Math.max(0, quota - used)} of your ${quota} days for ${year} are left. Speak to a manager.` };
+    const bal = await leaveBalances(user.orgId, userId, year, user.org);
+    const b = bal[leaveType as "CASUAL" | "SICK" | "EARNED"];
+    const requested = workingDaysIn({ startDate, endDate, halfDay }, bal.yearFrom, bal.yearTo, bal.holidays);
+    if (requested > b.left)
+      return { error: `This needs ${requested} day(s) of ${LEAVE_TYPES[leaveType].toLowerCase()} leave but only ${b.left} of ${b.quota} are left for ${year}. Choose another leave type or speak to a manager.` };
   }
 
   const overlap = await db.availabilityEntry.findFirst({
@@ -81,6 +82,7 @@ export async function markAvailability(_: FormState, data: FormData): Promise<Fo
       startDate,
       endDate,
       halfDay,
+      leaveType,
       note: str(data, "note") || null,
       status: needsApproval ? "PENDING" : "APPROVED",
       approverId: needsApproval ? null : AVAILABILITY_NEEDS_APPROVAL.has(type) ? user.id : null,
