@@ -103,7 +103,8 @@ export async function importClients(_: ImportResult, data: FormData): Promise<Im
   let rows: string[][];
   try {
     rows = await readSheet(file);
-  } catch {
+  } catch (e) {
+    console.error("client import: could not read file", e);
     return { error: "Couldn't read that file. Save it as .xlsx or CSV (UTF-8) and try again." };
   }
   if (rows.length < 2) return { error: "The file has no data rows." };

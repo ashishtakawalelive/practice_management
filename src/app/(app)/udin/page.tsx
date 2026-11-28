@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { canManage, requireUser } from "@/lib/auth";
+import { clientScope } from "@/lib/scope";
 import { formatDate, isoDate, todayIST } from "@/lib/dates";
 import { Card, CardHeader, EmptyState, Field, PageHeader, Table, Td, Th } from "@/components/ui";
 import { ActionForm, SubmitButton, ConfirmButton } from "@/components/form-bits";
@@ -18,17 +19,19 @@ const UDIN_TYPES: Record<string, string> = {
 
 export default async function UdinPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const user = await requireUser();
+  const scope = await clientScope(user);
   const { q } = await searchParams;
   const [udins, clients, users] = await Promise.all([
     db.udin.findMany({
       where: {
         orgId: user.orgId,
+        ...(scope ? { AND: [{ OR: [{ clientId: null }, { clientId: { in: scope } }] }] } : {}),
         ...(q ? { OR: [{ udin: { contains: q, mode: "insensitive" as const } }, { client: { name: { contains: q, mode: "insensitive" as const } } }, { description: { contains: q, mode: "insensitive" as const } }] } : {}),
       },
       include: { client: true, signedBy: true, task: { include: { complianceType: true } } },
       orderBy: { documentDate: "desc" },
     }),
-    db.client.findMany({ where: { orgId: user.orgId, active: true }, select: { id: true, name: true }, orderBy: { name: "asc" } }),
+    db.client.findMany({ where: { orgId: user.orgId, active: true, ...(scope ? { id: { in: scope } } : {}) }, select: { id: true, name: true }, orderBy: { name: "asc" } }),
     db.user.findMany({ where: { orgId: user.orgId, active: true }, orderBy: { name: "asc" } }),
   ]);
 

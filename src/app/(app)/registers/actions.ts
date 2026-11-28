@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { canManage, requireUser } from "@/lib/auth";
+import { clientScope } from "@/lib/scope";
 import { audit } from "@/lib/audit";
 import { toDateOnly } from "@/lib/dates";
 import type { FormState } from "@/components/form-bits";
@@ -20,7 +21,7 @@ export async function saveDsc(dscId: string | null, _: FormState, data: FormData
   const expires = str(data, "expiresOn");
   if (!holderName || !expires) return { error: "Holder name and expiry date are required." };
   const clientId = str(data, "clientId") || null;
-  if (clientId && !(await db.client.findFirst({ where: { id: clientId, orgId: user.orgId } }))) return { error: "Client not found." };
+  if (clientId && (!(await db.client.findFirst({ where: { id: clientId, orgId: user.orgId } })) || !((await clientScope(user)) ?? [clientId]).includes(clientId))) return { error: "Client not found." };
   const fields = {
     holderName,
     holderPan: str(data, "holderPan").toUpperCase() || null,
@@ -67,7 +68,7 @@ export async function addUdin(_: FormState, data: FormData): Promise<FormState> 
     if (!t) return { error: "Task not found." };
     clientId = t.clientId;
   }
-  if (clientId && !(await db.client.findFirst({ where: { id: clientId, orgId: user.orgId } }))) return { error: "Client not found." };
+  if (clientId && (!(await db.client.findFirst({ where: { id: clientId, orgId: user.orgId } })) || !((await clientScope(user)) ?? [clientId]).includes(clientId))) return { error: "Client not found." };
   const signedById = str(data, "signedById") || user.id;
   if (!(await db.user.findFirst({ where: { id: signedById, orgId: user.orgId } }))) return { error: "Signing member not found." };
   if (await db.udin.findFirst({ where: { orgId: user.orgId, udin } })) return { error: `UDIN ${udin} is already recorded.` };

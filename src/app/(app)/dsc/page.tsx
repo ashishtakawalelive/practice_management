@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { canManage, requireUser } from "@/lib/auth";
+import { clientScope } from "@/lib/scope";
 import { addDays, formatDate, isoDate, todayIST } from "@/lib/dates";
 import { Badge, Card, CardHeader, EmptyState, Field, PageHeader, Stat, Table, Td, Th } from "@/components/ui";
 import { ActionForm, SubmitButton, ConfirmButton } from "@/components/form-bits";
@@ -12,11 +13,12 @@ const CLASS: Record<string, string> = { CLASS_3: "Class 3", DGFT: "DGFT", OTHER:
 
 export default async function DscPage({ searchParams }: { searchParams: Promise<{ edit?: string }> }) {
   const user = await requireUser();
+  const scope = await clientScope(user);
   const { edit } = await searchParams;
   const today = todayIST();
   const [dscs, clients] = await Promise.all([
-    db.dsc.findMany({ where: { orgId: user.orgId }, include: { client: true }, orderBy: { expiresOn: "asc" } }),
-    db.client.findMany({ where: { orgId: user.orgId, active: true }, select: { id: true, name: true }, orderBy: { name: "asc" } }),
+    db.dsc.findMany({ where: { orgId: user.orgId, ...(scope ? { OR: [{ clientId: null }, { clientId: { in: scope } }] } : {}) }, include: { client: true }, orderBy: { expiresOn: "asc" } }),
+    db.client.findMany({ where: { orgId: user.orgId, active: true, ...(scope ? { id: { in: scope } } : {}) }, select: { id: true, name: true }, orderBy: { name: "asc" } }),
   ]);
   const editing = dscs.find((d) => d.id === edit);
   const daysLeft = (d: Date) => Math.round((d.getTime() - today.getTime()) / 86400000);
