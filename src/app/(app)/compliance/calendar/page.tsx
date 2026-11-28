@@ -65,9 +65,9 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
         }
       />
       <Card className="overflow-hidden">
-        <div className="grid grid-cols-7 border-b border-line bg-[#f6f6f5]">
+        <div className="grid grid-cols-7 border-b border-line bg-[var(--n-50)]">
           {WEEKDAYS.map((w) => (
-            <div key={w} className="px-3 py-2 text-xs font-extrabold tracking-wider text-[#3d4045] uppercase">
+            <div key={w} className="px-3 py-2 text-xs font-extrabold tracking-wider text-[var(--n-700)] uppercase">
               {w}
             </div>
           ))}
@@ -81,9 +81,9 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
             const holiday = holidayOn.get(key(d));
             const open = list.filter((t) => t.status !== "FILED").length;
             return (
-              <div key={key(d)} className={cn("min-h-32 border-r border-b border-line p-2 last:border-r-0 [&:nth-child(7n)]:border-r-0", !inMonth && "bg-[#fafaf9]", d.getUTCDay() === 0 && "bg-[#f6f6f5]")}>
+              <div key={key(d)} className={cn("min-h-32 border-r border-b border-line p-2 last:border-r-0 [&:nth-child(7n)]:border-r-0", !inMonth && "bg-[var(--n-50)]", d.getUTCDay() === 0 && "bg-[var(--n-50)]")}>
                 <div className="mb-1.5 flex items-center justify-between">
-                  <span className={cn("flex h-7 w-7 items-center justify-center rounded-full text-sm font-extrabold", isToday ? "bg-ink text-white" : inMonth ? "text-ink" : "text-[#9c9e9f]")}>{d.getUTCDate()}</span>
+                  <span className={cn("flex h-7 w-7 items-center justify-center rounded-full text-sm font-extrabold", isToday ? "bg-ink text-white" : inMonth ? "text-ink" : "text-[var(--n-400)]")}>{d.getUTCDate()}</span>
                   {list.length > 0 && (
                     <Link href={`/compliance?month=${key(d).slice(0, 7)}`} className="text-xs font-bold text-muted hover:text-ink">
                       {open ? `${open} open` : "all filed"}

@@ -126,7 +126,7 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
             />
             {task.checklist.length > 0 && (
               <div className="px-5 pt-3">
-                <div className="h-1.5 overflow-hidden rounded-full bg-[#ededeb]">
+                <div className="h-1.5 overflow-hidden rounded-full bg-[var(--n-100)]">
                   <div className="h-full rounded-full bg-ink transition-all" style={{ width: `${(task.checklist.filter((c) => c.doneAt).length / task.checklist.length) * 100}%` }} />
                 </div>
               </div>
@@ -138,7 +138,7 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
                   <form action={toggleChecklistItem.bind(null, c.id)}>
                     <button
                       title={c.doneAt ? "Mark not done" : "Mark done"}
-                      className={cn("squash flex h-5 w-5 items-center justify-center rounded-md border-2", c.doneAt ? "border-ink bg-ink text-white" : "border-[#9c9e9f] hover:border-ink")}
+                      className={cn("squash flex h-5 w-5 items-center justify-center rounded-md border-2", c.doneAt ? "border-ink bg-ink text-white" : "border-[var(--n-400)] hover:border-ink")}
                     >
                       {c.doneAt && <CheckCircle2 className="h-3.5 w-3.5" />}
                     </button>
@@ -189,7 +189,7 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
                   </form>
                   <span className={cn("flex-1", d.status === "RECEIVED" && "text-muted line-through")}>{d.title}</span>
                   {d.uploads.map((u) => (
-                    <a key={u.id} href={`/files/${u.id}`} target="_blank" className="rounded-full bg-[#ededeb] px-2 py-0.5 text-xs font-bold hover:bg-[#dddddb]" title="Uploaded by the client through the portal">
+                    <a key={u.id} href={`/files/${u.id}`} target="_blank" className="rounded-full bg-[var(--n-100)] px-2 py-0.5 text-xs font-bold hover:bg-[var(--n-200)]" title="Uploaded by the client through the portal">
                       ↓ {u.fileName.length > 24 ? u.fileName.slice(0, 22) + "…" : u.fileName}
                     </a>
                   ))}

@@ -12,7 +12,7 @@ export function NotificationBell({ items, unread }: { items: BellItem[]; unread:
     <details className="relative">
       <summary
         title="Notifications"
-        className="squash relative flex cursor-pointer list-none rounded-full p-2.5 text-[#3d4045] hover:bg-[#ededeb] [&::-webkit-details-marker]:hidden"
+        className="squash relative flex cursor-pointer list-none rounded-full p-2.5 text-[var(--n-700)] hover:bg-[var(--n-100)] [&::-webkit-details-marker]:hidden"
       >
         <Bell className="h-[18px] w-[18px]" />
         {unread > 0 && (
@@ -34,7 +34,7 @@ export function NotificationBell({ items, unread }: { items: BellItem[]; unread:
           {items.length === 0 && <li className="px-4 py-6 text-center text-sm text-muted">Nothing new.</li>}
           {items.map((n) => (
             <li key={n.id}>
-              <Link href={`/notifications/open/${n.id}`} className={clsx("flex gap-2.5 px-4 py-3 hover:bg-[#f6f6f5]", !n.read && "bg-[#f6f6f5]")}>
+              <Link href={`/notifications/open/${n.id}`} className={clsx("flex gap-2.5 px-4 py-3 hover:bg-[var(--n-50)]", !n.read && "bg-[var(--n-50)]")}>
                 <span className={clsx("mt-1.5 h-2 w-2 shrink-0 rounded-full", n.read ? "bg-transparent" : "bg-ink")} />
                 <span className="min-w-0">
                   <span className={clsx("block text-sm text-ink", n.read ? "font-medium" : "font-bold")}>{n.title}</span>
@@ -45,7 +45,7 @@ export function NotificationBell({ items, unread }: { items: BellItem[]; unread:
             </li>
           ))}
         </ul>
-        <Link href="/notifications" className="block border-t border-line px-4 py-2.5 text-center text-[13px] font-bold text-ink hover:bg-[#f6f6f5]">
+        <Link href="/notifications" className="block border-t border-line px-4 py-2.5 text-center text-[13px] font-bold text-ink hover:bg-[var(--n-50)]">
           See all notifications
         </Link>
       </div>

@@ -37,7 +37,11 @@ Or click **Create a workspace** on the login page to start a fresh firm.
 
 ## What's in it
 
-**Compliance (home screen)**
+**Home**
+- Bento dashboard: month progress ring, overdue / due-soon / review / pending-docs tiles, next deadlines, per-client progress, team today, receivables, quick actions
+- Six colour themes (palette icon, top right), remembered per browser
+
+**Compliance**
 - Filing status grid: client × compliance for the month, overdue in red, filters by compliance / staff / status
 - Compliance setup: editable due-date rules, default fees and document checklists, deadline extensions per period
 - Tasks generated per client and period (button, or daily Vercel Cron at 06:00 IST via `/api/cron/generate`)

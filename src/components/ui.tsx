@@ -2,15 +2,16 @@ import Link from "next/link";
 import clsx from "clsx";
 import { ArrowUpRight } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
+import { SpotArt, artFor, type ArtName } from "./illustrations";
 
 export { clsx as cn };
 
 type Variant = "primary" | "secondary" | "ghost" | "danger" | "acid";
 const variantClass: Record<Variant, string> = {
   primary: "bg-brand-600 text-white shadow-sm hover:bg-brand-700",
-  acid: "bg-white text-ink border border-ink hover:bg-[#ededeb]",
-  secondary: "bg-white text-ink border border-[#cfcfcb] shadow-xs hover:border-[#55585d]",
-  ghost: "text-[#3d4045] hover:bg-black/5 hover:text-ink",
+  acid: "bg-white text-ink border border-ink hover:bg-[var(--n-100)]",
+  secondary: "bg-white text-ink border border-[var(--n-300)] shadow-xs hover:border-[var(--n-600)]",
+  ghost: "text-[var(--n-700)] hover:bg-black/5 hover:text-ink",
   danger: "bg-white text-red-700 border border-red-300 hover:bg-red-50",
 };
 const sizeClass = { sm: "h-8 px-3 text-[13px]", md: "h-10 px-4 text-sm" };
@@ -44,14 +45,14 @@ export function LinkButton({
 }
 
 export function Card({ className, ...props }: ComponentProps<"div">) {
-  return <div className={clsx("rounded-2xl border border-line bg-white shadow-card", className)} {...props} />;
+  return <div className={clsx("rounded-[var(--radius-bento)] border border-line bg-white shadow-card", className)} {...props} />;
 }
 
 export function CardHeader({ title, action, subtitle }: { title: ReactNode; action?: ReactNode; subtitle?: ReactNode }) {
   return (
-    <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
+    <div className="flex items-center justify-between gap-3 border-b border-[var(--n-100)] px-5 pt-4 pb-3.5">
       <div className="min-w-0">
-        <h2 className="text-[16px] font-extrabold tracking-tight text-ink">{title}</h2>
+        <h2 className="font-display text-[17px] font-bold text-ink">{title}</h2>
         {subtitle && <p className="mt-0.5 text-[13px] font-medium text-muted">{subtitle}</p>}
       </div>
       {action}
@@ -74,7 +75,7 @@ export function PageHeader({
     <div className="mb-5 flex flex-wrap items-end justify-between gap-4 md:mb-7">
       <div className="min-w-0">
         {breadcrumb && <div className="mb-2 text-[13px] font-bold tracking-wide text-muted uppercase">{breadcrumb}</div>}
-        <h1 className="text-[1.55rem] leading-[1.15] font-extrabold tracking-[-0.025em] text-ink md:truncate md:text-[1.9rem]">{title}</h1>
+        <h1 className="text-[1.7rem] leading-[1.1] font-bold text-ink md:truncate md:text-[2.15rem]">{title}</h1>
         {subtitle && <p className="mt-2 max-w-3xl text-[15px] font-medium text-muted">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
@@ -83,14 +84,14 @@ export function PageHeader({
 }
 
 /* Pill badges: dark text on a light tint with a hairline ring. */
-/* Graphite tones: meaning is carried by weight (outline → tint → solid), not by hue. Red is the one exception. */
+/* One colour family: meaning is carried by weight (outline → tint → solid) in the theme colour. Red is the one exception. */
 const tones = {
-  gray: "bg-white text-[#55585d] ring-[#d3d3cf]",
-  brand: "bg-[#ededeb] text-[#1e2023] ring-[#c4c5c3]",
-  amber: "bg-[#f6f6f5] text-[#3d4045] ring-[#9c9e9f]",
-  blue: "bg-[#e6e6e3] text-[#1e2023] ring-[#c4c5c3]",
-  violet: "bg-[#c4c5c3] text-[#141517] ring-[#9c9e9f]",
-  green: "bg-[#2b2d31] text-white ring-[#2b2d31]",
+  gray: "bg-white text-[var(--n-600)] ring-[var(--n-200)]",
+  brand: "bg-[var(--b-50)] text-[var(--b-700)] ring-[var(--b-200)]",
+  amber: "bg-[var(--n-50)] text-[var(--n-700)] ring-[var(--n-400)]",
+  blue: "bg-[var(--b-100)] text-[var(--b-800)] ring-[var(--b-200)]",
+  violet: "bg-[var(--b-200)] text-[var(--b-900)] ring-[var(--b-300)]",
+  green: "bg-[var(--b-600)] text-white ring-[var(--b-600)]",
   red: "bg-red-50 text-red-700 ring-red-200",
 };
 export type Tone = keyof typeof tones;
@@ -104,7 +105,7 @@ export function Badge({ tone = "gray", className, ...props }: ComponentProps<"sp
   );
 }
 
-const avatarColors = ["bg-[#2b2d31]", "bg-[#3d4045]", "bg-[#55585d]", "bg-[#1e2023]", "bg-[#74777b]"];
+const avatarColors = ["bg-[var(--b-600)]", "bg-[var(--b-800)]", "bg-[var(--n-700)]", "bg-[var(--b-500)]", "bg-[var(--n-800)]"];
 export function initials(name: string) {
   return name
     .split(/\s+/)
@@ -119,7 +120,7 @@ export function Avatar({ name, size = 24, title }: { name?: string | null; size?
       <span
         title={title ?? "Unassigned"}
         style={{ width: size, height: size }}
-        className="inline-flex shrink-0 items-center justify-center rounded-full border border-dashed border-[#9c9e9f] bg-white"
+        className="inline-flex shrink-0 items-center justify-center rounded-full border border-dashed border-[var(--n-400)] bg-white"
       />
     );
   let h = 0;
@@ -135,11 +136,13 @@ export function Avatar({ name, size = 24, title }: { name?: string | null; size?
   );
 }
 
-export function EmptyState({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) {
+export function EmptyState({ title, children, action, art }: { title: string; children?: ReactNode; action?: ReactNode; art?: ArtName }) {
   return (
-    <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
-      <div className="mb-4 h-12 w-12 rounded-2xl border border-dashed border-[#9c9e9f] bg-[#f6f6f5]" />
-      <p className="text-lg font-extrabold text-ink">{title}</p>
+    <div className="flex flex-col items-center justify-center px-6 py-14 text-center">
+      <div className="mb-3">
+        <SpotArt name={art ?? artFor(title)} />
+      </div>
+      <p className="font-display text-xl font-bold text-ink">{title}</p>
       {children && <p className="mt-1 max-w-md text-sm font-medium text-muted">{children}</p>}
       {action && <div className="mt-5">{action}</div>}
     </div>
@@ -170,16 +173,16 @@ export function Stat({
   href?: string;
   tone?: "red" | "amber" | "green" | "brand";
 }) {
-  const dot = tone === "red" ? "bg-red-500 text-red-500" : tone === "amber" ? "bg-[#74777b] text-[#74777b]" : "bg-[#2b2d31] text-[#2b2d31]";
+  const dot = tone === "red" ? "bg-red-500 text-red-500" : tone === "amber" ? "bg-[var(--n-500)] text-[var(--n-500)]" : "bg-[var(--b-500)] text-[var(--b-500)]";
   const body = (
-    <Card className={clsx("relative h-full overflow-hidden px-5 py-4", href && "transition hover:border-ink hover:shadow-raised")}>
+    <Card className={clsx("relative h-full overflow-hidden px-5 py-4", href && "tile-link")}>
       <div className="flex items-center gap-2">
         <span className={clsx("h-2 w-2 rounded-full", dot, tone === "red" && "live-dot")} />
-        <p className="text-[13px] font-bold tracking-wide text-[#3d4045] uppercase">{label}</p>
+        <p className="text-[13px] font-bold tracking-wide text-[var(--n-700)] uppercase">{label}</p>
       </div>
       <p
         className={clsx(
-          "mt-2 text-[2rem] leading-none font-extrabold tabular-nums tracking-[-0.03em]",
+          "font-display mt-2.5 text-[2.1rem] leading-none font-bold tabular-nums",
           tone === "red" ? "text-red-700" : "text-ink",
         )}
       >
@@ -187,7 +190,7 @@ export function Stat({
       </p>
       {hint && <p className="mt-1.5 text-[13px] font-semibold text-muted">{hint}</p>}
       {href && (
-        <span className="absolute top-3.5 right-3.5 flex h-7 w-7 items-center justify-center rounded-full bg-[#ededeb] text-ink transition group-hover:rotate-45 group-hover:bg-ink group-hover:text-white">
+        <span className="absolute top-3.5 right-3.5 flex h-7 w-7 items-center justify-center rounded-full bg-[var(--b-50)] text-[var(--b-700)] transition group-hover:rotate-45 group-hover:bg-[var(--b-600)] group-hover:text-white">
           <ArrowUpRight className="h-4 w-4" />
         </span>
       )}
@@ -205,18 +208,62 @@ export function Stat({
 export function Table({ className, ...props }: ComponentProps<"table">) {
   return (
     <div className="overflow-x-auto">
-      <table className={clsx("w-full text-sm [&_tbody_tr:nth-child(even)]:bg-[#fafaf9] [&_tbody_tr:hover]:bg-[#ededeb]", className)} {...props} />
+      <table className={clsx("w-full text-sm [&_tbody_tr:nth-child(even)]:bg-[var(--n-50)] [&_tbody_tr:hover]:bg-[var(--n-100)]", className)} {...props} />
     </div>
   );
 }
 export function Th({ className, ...props }: ComponentProps<"th">) {
   return (
     <th
-      className={clsx("border-b border-line bg-[#f6f6f5] px-4 py-3 text-left text-xs font-extrabold tracking-wider text-[#3d4045] uppercase whitespace-nowrap", className)}
+      className={clsx("border-b border-line bg-[var(--n-50)] px-4 py-3 text-left text-xs font-extrabold tracking-wider text-[var(--n-700)] uppercase whitespace-nowrap", className)}
       {...props}
     />
   );
 }
 export function Td({ className, ...props }: ComponentProps<"td">) {
-  return <td className={clsx("border-b border-[#e8e8e5] px-4 py-3 align-middle font-medium text-ink", className)} {...props} />;
+  return <td className={clsx("border-b border-[var(--n-100)] px-4 py-3 align-middle font-medium text-ink", className)} {...props} />;
+}
+
+/** Circular progress in the theme colour; the arc draws in on load. */
+export function ProgressRing({
+  value,
+  total,
+  size = 44,
+  stroke = 5,
+  label,
+  onDark = false,
+}: {
+  value: number;
+  total: number;
+  size?: number;
+  stroke?: number;
+  label?: ReactNode;
+  onDark?: boolean;
+}) {
+  const pct = total > 0 ? Math.min(1, value / total) : 0;
+  const r = (size - stroke) / 2;
+  const len = 2 * Math.PI * r;
+  return (
+    <span className="relative inline-flex shrink-0 items-center justify-center" style={{ width: size, height: size }} title={`${value} of ${total}`}>
+      <svg width={size} height={size} className="-rotate-90">
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={stroke} stroke={onDark ? "rgb(255 255 255 / 0.18)" : "var(--b-100)"} />
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
+          fill="none"
+          strokeWidth={stroke}
+          strokeLinecap="round"
+          stroke={onDark ? "white" : "var(--b-600)"}
+          strokeDasharray={len}
+          strokeDashoffset={len * (1 - pct)}
+          className="ring-fill"
+          style={{ ["--ring-len" as string]: `${len}` }}
+        />
+      </svg>
+      <span className={clsx("font-display absolute text-[11px] font-bold tabular-nums", onDark ? "text-white" : "text-ink")} style={{ fontSize: Math.max(10, size * 0.24) }}>
+        {label ?? `${Math.round(pct * 100)}%`}
+      </span>
+    </span>
+  );
 }

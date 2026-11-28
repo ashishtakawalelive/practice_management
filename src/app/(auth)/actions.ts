@@ -11,7 +11,7 @@ function str(data: FormData, key: string) {
 }
 
 function safeNext(next: string) {
-  return next.startsWith("/") && !next.startsWith("//") ? next : "/compliance";
+  return next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
 }
 
 export async function login(_: FormState, data: FormData): Promise<FormState> {
@@ -49,7 +49,7 @@ export async function signup(_: FormState, data: FormData): Promise<FormState> {
     include: { users: true },
   });
   await startSession(org.users[0]);
-  redirect("/compliance");
+  redirect("/dashboard");
 }
 
 export async function logout() {

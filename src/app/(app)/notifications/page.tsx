@@ -33,7 +33,7 @@ export default async function NotificationsPage() {
           <ul className="stagger divide-y divide-line">
             {items.map((n) => (
               <li key={n.id}>
-                <Link href={`/notifications/open/${n.id}`} className={cn("flex items-start gap-3 px-5 py-3.5 hover:bg-[#f6f6f5]", !n.readAt && "bg-[#f6f6f5]")}>
+                <Link href={`/notifications/open/${n.id}`} className={cn("flex items-start gap-3 px-5 py-3.5 hover:bg-[var(--n-50)]", !n.readAt && "bg-[var(--n-50)]")}>
                   <span className={cn("mt-2 h-2 w-2 shrink-0 rounded-full", n.readAt ? "bg-transparent" : "bg-ink")} />
                   <div className="min-w-0 flex-1">
                     <p className={cn("text-[15px] text-ink", !n.readAt ? "font-bold" : "font-medium")}>{n.title}</p>

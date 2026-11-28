@@ -6,11 +6,11 @@ export const TASK_STATUSES = ["NOT_STARTED", "DOCS_PENDING", "IN_PROGRESS", "UND
 export type TaskStatus = (typeof TASK_STATUSES)[number];
 
 export const TASK_STATUS_META: Record<string, { label: string; short: string; cell: string; tone: "gray" | "amber" | "blue" | "violet" | "green" }> = {
-  NOT_STARTED: { label: "Not started", short: "NS", cell: "bg-white text-[#55585d] ring-1 ring-inset ring-[#d3d3cf]", tone: "gray" },
-  DOCS_PENDING: { label: "Docs pending", short: "DP", cell: "bg-[#f6f6f5] text-[#3d4045] border border-dashed border-[#74777b]", tone: "amber" },
-  IN_PROGRESS: { label: "In progress", short: "IP", cell: "bg-[#e6e6e3] text-[#1e2023] ring-1 ring-inset ring-[#c4c5c3]", tone: "blue" },
-  UNDER_REVIEW: { label: "Under review", short: "UR", cell: "bg-[#c4c5c3] text-[#141517] ring-1 ring-inset ring-[#9c9e9f]", tone: "violet" },
-  FILED: { label: "Filed", short: "✓", cell: "bg-[#2b2d31] text-white", tone: "green" },
+  NOT_STARTED: { label: "Not started", short: "NS", cell: "bg-white text-[var(--n-600)] ring-1 ring-inset ring-[var(--n-300)]", tone: "gray" },
+  DOCS_PENDING: { label: "Docs pending", short: "DP", cell: "bg-[var(--n-50)] text-[var(--n-700)] border border-dashed border-[var(--n-500)]", tone: "amber" },
+  IN_PROGRESS: { label: "In progress", short: "IP", cell: "bg-[var(--b-50)] text-[var(--b-800)] ring-1 ring-inset ring-[var(--b-200)]", tone: "blue" },
+  UNDER_REVIEW: { label: "Under review", short: "UR", cell: "bg-[var(--b-200)] text-[var(--b-900)] ring-1 ring-inset ring-[var(--b-300)]", tone: "violet" },
+  FILED: { label: "Filed", short: "✓", cell: "bg-[var(--b-600)] text-white", tone: "green" },
 };
 
 export const COMPLIANCE_CATEGORIES: Record<string, string> = {

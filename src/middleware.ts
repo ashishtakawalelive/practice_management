@@ -27,7 +27,7 @@ export async function middleware(req: NextRequest) {
     return NextResponse.redirect(url);
   }
   if (session && (isPublic || pathname === "/")) {
-    return NextResponse.redirect(new URL("/compliance", req.url));
+    return NextResponse.redirect(new URL("/dashboard", req.url));
   }
   return NextResponse.next();
 }

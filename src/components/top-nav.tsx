@@ -7,6 +7,7 @@ import { ChevronDown, LogOut, Plus, Search, Settings } from "lucide-react";
 import { LogoMark } from "./logo";
 import { Avatar, buttonClass } from "./ui";
 import { NotificationBell, type BellItem } from "./notification-bell";
+import { ThemePicker } from "./theme-picker";
 
 type Sub = { href: string; label: string; badge?: number };
 type Section = { key: string; label: string; home: string; subs: Sub[]; match: string[] };
@@ -161,7 +162,7 @@ export function TopNav({
                 href={s.home}
                 className={clsx(
                   "squash relative rounded-full px-3.5 py-2 text-[14.5px] font-bold whitespace-nowrap",
-                  on ? "bg-brand-600 text-white" : "text-[#3d4045] hover:bg-[#ededeb] hover:text-ink",
+                  on ? "bg-brand-600 text-white" : "text-[var(--n-700)] hover:bg-[var(--n-100)] hover:text-ink",
                 )}
               >
                 {s.label}
@@ -174,11 +175,11 @@ export function TopNav({
           <button
             onClick={() => window.dispatchEvent(new Event("open-command-bar"))}
             aria-label="Search"
-            className="squash flex h-10 w-10 items-center justify-center gap-2 rounded-full border border-[#cfcfcb] bg-[#f6f6f5] text-left text-sm font-medium text-[#55585d] hover:border-[#9c9e9f] hover:text-ink lg:w-48 lg:justify-start lg:px-3.5"
+            className="squash flex h-10 w-10 items-center justify-center gap-2 rounded-full border border-[var(--n-300)] bg-[var(--n-50)] text-left text-sm font-medium text-[var(--n-600)] hover:border-[var(--n-400)] hover:text-ink lg:w-48 lg:justify-start lg:px-3.5"
           >
             <Search className="h-4 w-4" />
             <span className="hidden flex-1 whitespace-nowrap lg:inline">Search…</span>
-            <kbd className="hidden rounded-md border border-[#cfcfcb] bg-white px-1.5 font-mono text-[11.5px] text-[#55585d] lg:inline">Ctrl K</kbd>
+            <kbd className="hidden rounded-md border border-[var(--n-300)] bg-white px-1.5 font-mono text-[11.5px] text-[var(--n-600)] lg:inline">Ctrl K</kbd>
           </button>
 
           <details className="relative">
@@ -187,7 +188,7 @@ export function TopNav({
             </summary>
             <div className="stagger absolute right-0 z-40 mt-2 w-60 rounded-2xl border border-line bg-white p-1.5 shadow-raised">
               {QUICK_CREATE.map((q) => (
-                <Link key={q.href} href={q.href} className="block rounded-xl px-3.5 py-2.5 text-sm font-bold text-ink hover:bg-[#ededeb]">
+                <Link key={q.href} href={q.href} className="block rounded-xl px-3.5 py-2.5 text-sm font-bold text-ink hover:bg-[var(--n-100)]">
                   {q.label}
                 </Link>
               ))}
@@ -195,11 +196,12 @@ export function TopNav({
           </details>
 
           <NotificationBell items={notifications} unread={unread} />
+          <ThemePicker />
 
           <Link
             href="/settings"
             title="Firm settings"
-            className={clsx("squash hidden rounded-full p-2.5 sm:inline-flex", under("/settings") ? "bg-brand-600 text-white" : "text-[#3d4045] hover:bg-[#ededeb]")}
+            className={clsx("squash hidden rounded-full p-2.5 sm:inline-flex", under("/settings") ? "bg-brand-600 text-white" : "text-[var(--n-700)] hover:bg-[var(--n-100)]")}
           >
             <Settings className="h-[18px] w-[18px]" />
           </Link>
@@ -214,7 +216,7 @@ export function TopNav({
               </div>
             </div>
             <form action={logout}>
-              <button title="Sign out" className="squash rounded-full p-2 text-[#3d4045] hover:bg-[#ededeb] hover:text-ink">
+              <button title="Sign out" className="squash rounded-full p-2 text-[var(--n-700)] hover:bg-[var(--n-100)] hover:text-ink">
                 <LogOut className="h-[18px] w-[18px]" />
               </button>
             </form>
@@ -224,7 +226,7 @@ export function TopNav({
 
       {/* Tier 2: pages of the active section */}
       {active && (
-        <div className="border-t border-line bg-[#f6f6f5]">
+        <div className="border-t border-line bg-[var(--n-50)]">
           <nav className="mx-auto flex h-12 max-w-[1440px] items-center gap-1 overflow-x-auto px-3 md:px-8" aria-label={`${active.label} pages`}>
             {active.subs.map((s) => {
               const on = activeSub === s.href;
@@ -234,7 +236,7 @@ export function TopNav({
                   href={s.href}
                   className={clsx(
                     "relative flex h-12 items-center gap-2 px-3 text-[14px] font-semibold whitespace-nowrap transition",
-                    on ? "text-ink" : "text-[#55585d] hover:text-ink",
+                    on ? "text-ink" : "text-[var(--n-600)] hover:text-ink",
                   )}
                 >
                   {s.label}

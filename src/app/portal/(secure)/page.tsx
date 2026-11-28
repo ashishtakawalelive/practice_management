@@ -118,7 +118,7 @@ export default async function PortalHome() {
                 const balance = i.docType === "INVOICE" ? i.total - i.amountPaid : 0;
                 return (
                   <li key={i.id}>
-                    <Link href={`/portal/invoices/${i.id}`} className="flex flex-wrap items-center gap-3 px-5 py-3 text-sm hover:bg-[#f6f6f5]">
+                    <Link href={`/portal/invoices/${i.id}`} className="flex flex-wrap items-center gap-3 px-5 py-3 text-sm hover:bg-[var(--n-50)]">
                       <span className="font-mono font-bold">{i.number}</span>
                       <span className="text-muted">{i.docType === "CREDIT_NOTE" ? "Credit note" : "Tax invoice"} · {formatDate(i.issueDate)}</span>
                       <span className="ml-auto font-bold tabular-nums">{formatINR(i.total)}</span>

@@ -20,7 +20,7 @@ export default async function PortalLayout({ children }: { children: React.React
           <div className="ml-auto flex items-center gap-2">
             <span className="hidden text-sm font-semibold text-muted sm:inline">{cu.name}</span>
             <form action={portalLogout}>
-              <button title="Sign out" className="squash rounded-full p-2 text-[#3d4045] hover:bg-[#ededeb]">
+              <button title="Sign out" className="squash rounded-full p-2 text-[var(--n-700)] hover:bg-[var(--n-100)]">
                 <LogOut className="h-[18px] w-[18px]" />
               </button>
             </form>

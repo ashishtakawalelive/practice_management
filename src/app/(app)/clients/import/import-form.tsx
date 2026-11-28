@@ -21,7 +21,7 @@ export function ImportForm() {
       </form>
       {state?.error && <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{state.error}</p>}
       {state?.created != null && (
-        <div className="rounded-xl border border-line bg-[#f6f6f5] p-4">
+        <div className="rounded-xl border border-line bg-[var(--n-50)] p-4">
           <p className="text-[15px] font-extrabold">
             {state.created} client{state.created === 1 ? "" : "s"} imported
             {state.skipped?.length ? `, ${state.skipped.length} skipped` : ""}.

@@ -63,20 +63,20 @@ export default async function NoticePage({ params }: { params: Promise<{ id: str
       />
       <div className="stagger focus-group mb-6 grid grid-cols-2 gap-4 md:grid-cols-4">
         <Card className="px-5 py-4">
-          <p className="text-[13px] font-bold tracking-wide text-[#3d4045] uppercase">Issued</p>
+          <p className="text-[13px] font-bold tracking-wide text-[var(--n-700)] uppercase">Issued</p>
           <p className="mt-1 text-xl font-extrabold">{formatDate(notice.issueDate)}</p>
         </Card>
         <Card className="px-5 py-4">
-          <p className="text-[13px] font-bold tracking-wide text-[#3d4045] uppercase">Reply due</p>
+          <p className="text-[13px] font-bold tracking-wide text-[var(--n-700)] uppercase">Reply due</p>
           <p className={late ? "mt-1 text-xl font-extrabold text-red-700" : "mt-1 text-xl font-extrabold"}>{formatDate(notice.responseDue)}</p>
           {daysLeft != null && notice.status !== "CLOSED" && <p className="text-[13px] font-semibold text-muted">{daysLeft >= 0 ? `${daysLeft} days left` : `${-daysLeft} days late`}</p>}
         </Card>
         <Card className="px-5 py-4">
-          <p className="text-[13px] font-bold tracking-wide text-[#3d4045] uppercase">Hearing</p>
+          <p className="text-[13px] font-bold tracking-wide text-[var(--n-700)] uppercase">Hearing</p>
           <p className="mt-1 text-xl font-extrabold">{formatDate(notice.hearingDate)}</p>
         </Card>
         <Card className="px-5 py-4">
-          <p className="text-[13px] font-bold tracking-wide text-[#3d4045] uppercase">Demand</p>
+          <p className="text-[13px] font-bold tracking-wide text-[var(--n-700)] uppercase">Demand</p>
           <p className="mt-1 text-xl font-extrabold">{notice.amountDemanded ? formatINR(notice.amountDemanded) : "—"}</p>
         </Card>
       </div>

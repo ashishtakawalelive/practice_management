@@ -133,7 +133,7 @@ export default async function SettingsPage() {
             <Card>
               <CardHeader title="Access" />
               <label className="flex items-start gap-3 p-4">
-                <input type="checkbox" name="staffSeeAssignedOnly" defaultChecked={org.staffSeeAssignedOnly} className="mt-1 h-4 w-4 accent-[#2b2d31]" />
+                <input type="checkbox" name="staffSeeAssignedOnly" defaultChecked={org.staffSeeAssignedOnly} className="mt-1 h-4 w-4 accent-[var(--n-800)]" />
                 <span>
                   <span className="block text-sm font-bold text-ink">Staff see only their clients</span>
                   <span className="block text-[13px] font-medium text-muted">

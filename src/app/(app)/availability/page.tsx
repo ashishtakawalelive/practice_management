@@ -13,10 +13,10 @@ import { markAvailability, decideEntry, cancelEntry, addHoliday, deleteHoliday, 
 export const metadata = { title: "Availability" };
 
 const CELL: Record<string, string> = {
-  LEAVE: "bg-[#3d4045] text-white",
-  ABSENT: "bg-[#1e2023] text-white",
-  OOO: "bg-[#74777b] text-white",
-  WFH: "bg-white text-[#1e2023] ring-1 ring-inset ring-[#74777b]",
+  LEAVE: "bg-[var(--n-700)] text-white",
+  ABSENT: "bg-[var(--n-900)] text-white",
+  OOO: "bg-[var(--n-500)] text-white",
+  WFH: "bg-white text-[var(--n-900)] ring-1 ring-inset ring-[var(--n-500)]",
 };
 const SHORT: Record<string, string> = { LEAVE: "L", ABSENT: "A", OOO: "O", WFH: "W" };
 const TONE: Record<string, "amber" | "red" | "violet" | "blue"> = { LEAVE: "amber", ABSENT: "red", OOO: "violet", WFH: "blue" };
@@ -154,7 +154,7 @@ export default async function AvailabilityPage({ searchParams }: { searchParams:
                                 title={`${AVAILABILITY_LABEL[e.type]}${e.halfDay ? " (half day)" : ""}${e.status === "PENDING" ? " — pending approval" : ""}${e.note ? `: ${e.note}` : ""}`}
                                 className={cn(
                                   "inline-flex h-5 w-full items-center justify-center rounded text-[11px] font-bold",
-                                  e.status === "PENDING" ? "border border-dashed border-[#55585d] bg-white text-[#3d4045]" : CELL[e.type],
+                                  e.status === "PENDING" ? "border border-dashed border-[var(--n-600)] bg-white text-[var(--n-700)]" : CELL[e.type],
                                   e.halfDay && "opacity-70",
                                 )}
                               >
@@ -216,7 +216,7 @@ export default async function AvailabilityPage({ searchParams }: { searchParams:
 
         <div className="space-y-5 self-start">
           <Card className="px-5 py-4">
-            <p className="text-[13px] font-bold tracking-wide text-[#3d4045] uppercase">Your leave · {today.getUTCFullYear()}</p>
+            <p className="text-[13px] font-bold tracking-wide text-[var(--n-700)] uppercase">Your leave · {today.getUTCFullYear()}</p>
             <div className="mt-3 space-y-3">
               {balances.map((b) => (
                 <div key={b.kind}>
@@ -226,7 +226,7 @@ export default async function AvailabilityPage({ searchParams }: { searchParams:
                       <b className="text-ink">{b.left}</b> left of {b.quota}
                     </span>
                   </div>
-                  <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-[#ededeb]">
+                  <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-[var(--n-100)]">
                     <div className={cn("h-full rounded-full", b.used > b.quota ? "bg-red-500" : "bg-ink")} style={{ width: `${Math.min(100, b.quota ? (b.used / b.quota) * 100 : 0)}%` }} />
                   </div>
                 </div>

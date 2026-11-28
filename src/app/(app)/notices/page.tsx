@@ -49,7 +49,7 @@ export default async function NoticesPage({ searchParams }: { searchParams: Prom
               ["closed", "Closed"],
               ["all", "All"],
             ].map(([k, l]) => (
-              <Link key={k} href={k ? `?show=${k}` : "/notices"} className={cn("rounded-full px-3 py-1.5", (show ?? "") === k ? "bg-ink text-white" : "text-muted hover:bg-[#ededeb]")}>
+              <Link key={k} href={k ? `?show=${k}` : "/notices"} className={cn("rounded-full px-3 py-1.5", (show ?? "") === k ? "bg-ink text-white" : "text-muted hover:bg-[var(--n-100)]")}>
                 {l}
               </Link>
             ))}

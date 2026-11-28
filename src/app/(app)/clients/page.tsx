@@ -2,9 +2,10 @@ import Link from "next/link";
 import { clientScope } from "@/lib/scope";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
+import { todayIST } from "@/lib/dates";
 import { ENTITY_TYPES } from "@/lib/constants";
 import { formatINR } from "@/lib/gst";
-import { Avatar, Card, CardHeader, EmptyState, PageHeader, Table, Td, Th, buttonClass } from "@/components/ui";
+import { Avatar, Card, CardHeader, EmptyState, PageHeader, ProgressRing, Table, Td, Th, buttonClass } from "@/components/ui";
 import { ActionForm } from "@/components/form-bits";
 import { ClientFields } from "./client-form";
 import { createClient } from "./actions";
@@ -15,6 +16,9 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
   const user = await requireUser();
   const scope = await clientScope(user);
   const { q, inactive } = await searchParams;
+  const today = todayIST();
+  const monthStart = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 1));
+  const monthEnd = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() + 1, 0));
   const [clients, users] = await Promise.all([
     db.client.findMany({
       where: {
@@ -27,6 +31,7 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
         manager: true,
         invoices: { where: { docType: "INVOICE", status: { notIn: ["DRAFT", "CANCELLED"] } }, select: { total: true, amountPaid: true } },
         _count: { select: { projects: true } },
+        complianceTasks: { where: { dueDate: { gte: monthStart, lte: monthEnd } }, select: { status: true } },
       },
       orderBy: { name: "asc" },
     }),
@@ -60,6 +65,7 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
             <Table>
               <thead>
                 <tr>
+                  <Th title="Filings due this month that are filed">This month</Th>
                   <Th>Client</Th>
                   <Th>PAN</Th>
                   <Th>GSTIN</Th>
@@ -73,6 +79,13 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
                   const due = c.invoices.reduce((s, i) => s + (i.total - i.amountPaid), 0);
                   return (
                     <tr key={c.id} className="hover:bg-canvas/50">
+                      <Td className="w-0">
+                        {c.complianceTasks.length ? (
+                          <ProgressRing value={c.complianceTasks.filter((t) => t.status === "FILED").length} total={c.complianceTasks.length} size={36} stroke={4} label={`${c.complianceTasks.filter((t) => t.status === "FILED").length}/${c.complianceTasks.length}`} />
+                        ) : (
+                          <span className="text-xs text-muted">—</span>
+                        )}
+                      </Td>
                       <Td>
                         <Link href={`/clients/${c.id}`} className="font-medium hover:text-brand-700">
                           {c.name}

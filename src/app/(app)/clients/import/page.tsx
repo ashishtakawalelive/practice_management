@@ -35,7 +35,7 @@ export default async function ImportClientsPage() {
         </Card>
         <Card className="self-start">
           <CardHeader title="How to prepare the file" />
-          <ol className="list-decimal space-y-2 py-4 pr-5 pl-9 text-sm font-medium text-[#3d4045]">
+          <ol className="list-decimal space-y-2 py-4 pr-5 pl-9 text-sm font-medium text-[var(--n-700)]">
             <li>Download the template, or use your own sheet with a header row.</li>
             <li>
               Recognised columns: <b>Name</b> (required), Entity type, PAN, GSTIN, TAN, CIN, Contact person, Email, Phone, Address, City, State, Pincode.
