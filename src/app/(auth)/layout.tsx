@@ -1,6 +1,7 @@
 import { BellRing, FileCheck2, ShieldCheck, Users } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { ThemePicker } from "@/components/theme-picker";
+import { APP_NAME } from "@/lib/constants";
 
 /* A miniature filing-status grid: what the firm sees the moment it signs in. */
 const GRID = [
@@ -37,7 +38,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         </div>
         <div className="page-enter mx-auto flex w-full max-w-[400px] flex-1 flex-col justify-center py-12">{children}</div>
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-muted">
-          <span>© {new Date().getFullYear()} CA ORG Management Tool</span>
+          <span>© {new Date().getFullYear()} {APP_NAME}</span>
           <span className="inline-flex items-center gap-1.5">
             <ShieldCheck className="h-3.5 w-3.5" /> Data hosted in India (Mumbai)
           </span>

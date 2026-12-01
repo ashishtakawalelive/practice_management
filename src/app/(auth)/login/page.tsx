@@ -49,6 +49,13 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         <ArrowRight className="h-4 w-4 text-slate-500 transition group-hover:translate-x-0.5 group-hover:text-brand-600" />
       </Link>
 
+      <p className="mt-6 text-sm font-medium text-muted">
+        New here?{" "}
+        <Link href="/guide" className="font-bold text-brand-700 hover:underline">
+          Read the user guide
+        </Link>
+      </p>
+
       {(await signupOpen()) && (
         <p className="mt-6 text-sm font-medium text-muted">
           New firm?{" "}

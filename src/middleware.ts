@@ -7,6 +7,10 @@ const MACHINE = ["/api/cron/"];
 
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
+  // The landing page and the user guide hold no firm data: open to everyone, signed in or not.
+  if (pathname === "/" || pathname === "/guide") return NextResponse.next();
+  // A shared link often picks up the sentence's full stop ("/guide."): send it to the guide.
+  if (pathname === "/guide.") return NextResponse.redirect(new URL("/guide", req.url));
   if (MACHINE.some((p) => pathname.startsWith(p))) return NextResponse.next();
 
   // Client portal: its own sign-in and cookie, fully separate from staff sessions.
@@ -23,10 +27,10 @@ export async function middleware(req: NextRequest) {
 
   if (!session && !isPublic) {
     const url = new URL("/login", req.url);
-    if (pathname !== "/") url.searchParams.set("next", pathname);
+    url.searchParams.set("next", pathname);
     return NextResponse.redirect(url);
   }
-  if (session && (isPublic || pathname === "/")) {
+  if (session && isPublic) {
     return NextResponse.redirect(new URL("/dashboard", req.url));
   }
   return NextResponse.next();

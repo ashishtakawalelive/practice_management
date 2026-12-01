@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Bricolage_Grotesque, Manrope, JetBrains_Mono } from "next/font/google";
 import { cookies } from "next/headers";
+import { APP_NAME } from "@/lib/constants";
 import { asTheme, THEME_COOKIE } from "@/lib/themes";
 import "./globals.css";
 
@@ -12,7 +13,7 @@ const display = Bricolage_Grotesque({ variable: "--font-display-face", subsets: 
 const mono = JetBrains_Mono({ variable: "--font-mono-face", subsets: ["latin"], weight: ["400", "500", "600"] });
 
 export const metadata: Metadata = {
-  title: { default: "CA ORG Management Tool", template: "%s · CA ORG" },
+  title: { default: APP_NAME, template: `%s · ${APP_NAME}` },
   description: "Compliance, people and billing for chartered accountant firms.",
 };
 
@@ -20,7 +21,10 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const theme = asTheme((await cookies()).get(THEME_COOKIE)?.value);
   return (
     <html lang="en" data-theme={theme}>
-      <body className={`${body.variable} ${display.variable} ${mono.variable} antialiased`}>{children}</body>
+      {/* Browser extensions such as Grammarly add attributes to <body> before React loads; ignore just those. */}
+      <body className={`${body.variable} ${display.variable} ${mono.variable} antialiased`} suppressHydrationWarning>
+        {children}
+      </body>
     </html>
   );
 }
