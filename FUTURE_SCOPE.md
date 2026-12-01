@@ -1,4 +1,4 @@
-# Future Scope — CA ORG Management Tool
+# Future Scope — Chartered Desk
 
 Where the product stands today, how it is built and scales, and what to build next.
 Status markers: ✅ built · 🟡 partly built · ⬜ not built.

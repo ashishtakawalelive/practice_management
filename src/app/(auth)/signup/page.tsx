@@ -1,3 +1,4 @@
+import { APP_NAME } from "@/lib/constants";
 import Link from "next/link";
 import { ActionForm, SubmitButton } from "@/components/form-bits";
 import { Field } from "@/components/ui";
@@ -11,7 +12,7 @@ export default async function SignupPage() {
     return (
       <>
         <h1 className="text-2xl font-semibold tracking-tight">Invitation only</h1>
-        <p className="mt-2 text-sm text-muted">New workspaces are set up by us for now. If your firm already uses CA ORG, ask your manager to add you from the Team page.</p>
+        <p className="mt-2 text-sm text-muted">New workspaces are set up by us for now. If your firm already uses {APP_NAME}, ask your manager to add you from the Team page.</p>
         <p className="mt-6 text-sm">
           <Link href="/login" className="font-medium text-brand-700 hover:underline">
             Back to sign in

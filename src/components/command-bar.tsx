@@ -57,6 +57,7 @@ export function CommandBar({ clients, canManage }: { clients: { id: string; name
           ]
         : []),
       { group: "Go to", label: "Firm settings", href: "/settings", keywords: "gstin bank upi prefix" },
+      { group: "Go to", label: "User guide", href: "/guide", keywords: "help how to tutorial steps" },
     ];
     const cl: Entry[] = clients.map((c) => ({ group: "Clients", label: c.name, hint: "Open client", href: `/clients/${c.id}` }));
     return [...actions, ...pages, ...cl];

@@ -1,5 +1,5 @@
-export const APP_NAME = "CA ORG";
-export const APP_TAGLINE = "Management Tool";
+export const APP_NAME = "Chartered Desk";
+export const APP_TAGLINE = "For CA firms";
 
 export const ROLES = ["MANAGER", "STAFF"] as const;
 export type Role = (typeof ROLES)[number];

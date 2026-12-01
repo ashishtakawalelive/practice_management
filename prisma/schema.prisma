@@ -1,4 +1,4 @@
-// CA ORG Management Tool — database schema
+// Chartered Desk — database schema
 // PostgreSQL on Supabase. DATABASE_URL = pooled connection (app), DIRECT_URL = direct connection (schema changes).
 // Enum-like fields are stored as strings; allowed values are documented inline
 // and enforced in src/lib/constants.ts.

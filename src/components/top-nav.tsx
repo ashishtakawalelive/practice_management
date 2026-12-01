@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import clsx from "clsx";
-import { ChevronDown, LogOut, Plus, Search, Settings } from "lucide-react";
+import { BookOpen, ChevronDown, LogOut, Plus, Search, Settings } from "lucide-react";
+import { APP_NAME } from "@/lib/constants";
 import { LogoMark } from "./logo";
 import { Avatar, buttonClass } from "./ui";
 import { NotificationBell, type BellItem } from "./notification-bell";
@@ -144,12 +145,14 @@ export function TopNav({
   return (
     <header className="no-print sticky top-0 z-30 border-b border-line bg-white/95 backdrop-blur">
       {/* Tier 1: brand · sections · tools */}
-      <div className="mx-auto flex min-h-16 max-w-[1440px] flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2 md:flex-nowrap md:px-8 md:py-0">
+      <div className="mx-auto flex min-h-16 max-w-[1440px] flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2 md:flex-nowrap md:px-8 md:py-0">
         <Link href="/compliance" className="flex shrink-0 items-center gap-2.5">
           <LogoMark size={30} />
-          <span className="leading-tight">
-            <span className="block text-[15px] font-extrabold tracking-tight text-ink">CA ORG</span>
-            <span className="hidden text-[11.5px] font-semibold tracking-wider text-muted uppercase sm:block">Management tool</span>
+          {/* Stacked, so the two-word name leaves the sections their room. */}
+          <span className="text-[14.5px] leading-[1.06] font-extrabold tracking-tight text-ink">
+            {APP_NAME.split(" ").map((word) => (
+              <span key={word} className="block">{word}</span>
+            ))}
           </span>
         </Link>
 
@@ -161,7 +164,7 @@ export function TopNav({
                 key={s.key}
                 href={s.home}
                 className={clsx(
-                  "squash relative rounded-full px-3.5 py-2 text-[14.5px] font-bold whitespace-nowrap",
+                  "squash relative rounded-full px-3 py-2 text-[14.5px] font-bold whitespace-nowrap",
                   on ? "bg-brand-600 text-white" : "text-[var(--n-700)] hover:bg-[var(--n-100)] hover:text-ink",
                 )}
               >
@@ -171,15 +174,23 @@ export function TopNav({
           })}
         </nav>
 
+        {/* User guide: deliberately unlike the section pills so new users spot it. */}
+        <Link href="/guide" title="Step-by-step user guide" className="guide-pill squash">
+          <BookOpen className="h-4 w-4" />
+          <span className="min-[1400px]:hidden">Guide</span>
+          <span className="hidden min-[1400px]:inline">User guide</span>
+          <span className="guide-pill-dot" aria-hidden="true" />
+        </Link>
+
         <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2.5">
           <button
             onClick={() => window.dispatchEvent(new Event("open-command-bar"))}
             aria-label="Search"
-            className="squash flex h-10 w-10 items-center justify-center gap-2 rounded-full border border-[var(--n-300)] bg-[var(--n-50)] text-left text-sm font-medium text-[var(--n-600)] hover:border-[var(--n-400)] hover:text-ink lg:w-48 lg:justify-start lg:px-3.5"
+            className="squash flex h-10 w-10 items-center justify-center gap-2 rounded-full border border-[var(--n-300)] bg-[var(--n-50)] text-left text-sm font-medium text-[var(--n-600)] hover:border-[var(--n-400)] hover:text-ink min-[1400px]:w-40 min-[1400px]:justify-start min-[1400px]:px-3.5"
           >
             <Search className="h-4 w-4" />
-            <span className="hidden flex-1 whitespace-nowrap lg:inline">Search…</span>
-            <kbd className="hidden rounded-md border border-[var(--n-300)] bg-white px-1.5 font-mono text-[11.5px] text-[var(--n-600)] lg:inline">Ctrl K</kbd>
+            <span className="hidden flex-1 whitespace-nowrap min-[1400px]:inline">Search…</span>
+            <kbd className="hidden rounded-md border border-[var(--n-300)] bg-white px-1.5 font-mono text-[11.5px] whitespace-nowrap text-[var(--n-600)] min-[1400px]:inline">Ctrl K</kbd>
           </button>
 
           <details className="relative">
@@ -207,14 +218,8 @@ export function TopNav({
           </Link>
 
           <div className="flex items-center gap-2 border-l border-line pl-2 sm:gap-2.5 sm:pl-3">
-            <Avatar name={user.name} size={34} />
-            <div className="hidden leading-tight 2xl:block">
-              <div className="text-sm font-bold text-ink">{user.name}</div>
-              <div className="text-[12.5px] font-medium text-muted">
-                {user.role}
-                {user.designation ? ` · ${user.designation}` : ""}
-              </div>
-            </div>
+            {/* The 1440px bar has no room for the name beside the guide pill, so it shows on hover. */}
+            <Avatar name={user.name} size={34} title={[user.name, user.role, user.designation].filter(Boolean).join(" · ")} />
             <form action={logout}>
               <button title="Sign out" className="squash rounded-full p-2 text-[var(--n-700)] hover:bg-[var(--n-100)] hover:text-ink">
                 <LogOut className="h-[18px] w-[18px]" />

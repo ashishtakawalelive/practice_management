@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
- * CA ORG — Graphite.
+ * Chartered Desk — Graphite.
  * One neutral scale for everything; a single muted red is reserved for overdue and errors.
  * Contrast: ink on canvas ≈ 15:1, muted ≈ 6.8:1, white on primary ≈ 13:1.
  */
@@ -610,6 +610,45 @@ h1,
 }
 .burst-particle {
   animation: particle 800ms var(--ease-snap) both;
+}
+
+/* The "User guide" word box in the top bar: tinted, dashed outline, a passing shine and a live dot. */
+.guide-pill {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 15px;
+  border: 1.5px dashed var(--b-500);
+  border-radius: 12px;
+  background: linear-gradient(105deg, var(--b-50) 38%, var(--b-200) 50%, var(--b-50) 62%) 100% 0 / 280% 100%;
+  color: var(--b-800);
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+  animation: guide-shine 4.5s ease-in-out infinite;
+}
+.guide-pill:hover {
+  border-style: solid;
+  background: var(--b-600);
+  color: white;
+  animation: none;
+}
+.guide-pill-dot {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: var(--b-600);
+  box-shadow: 0 0 0 2px white;
+}
+@keyframes guide-shine {
+  0%, 55% { background-position: 100% 0; }
+  100% { background-position: 0 0; }
 }
 
 /* Live dot for urgent counts (secondary, ambient action). */

@@ -1,4 +1,4 @@
-# CA ORG Management Tool
+# Chartered Desk
 
 One workspace for a chartered accountant firm. The core is **Client → Applicable compliances → Periodic tasks**: a filing status grid, maker-checker review, filing proof, pending-document chasing and billing from filed work. Around it: team availability, GST billing, DSC/UDIN registers, reports, and a Jira-style project module for ad-hoc engagements.
 
